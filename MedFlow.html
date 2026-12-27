@@ -1,0 +1,3450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MedFlow" />
+  <meta name="theme-color" content="#F8FAFC" id="meta-theme-color" />
+  <title>MedFlow — Estudos Médicos Inteligentes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563EB'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 18v12a12 12 0 0 0 24 0V18m-12 24v8m-6 0h12' stroke='white' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+          },
+          colors: {
+            clinical: {
+              dark: '#0F172A',
+              blue: '#2563EB',
+              teal: '#0D9488',
+              bg: '#F8FAFC',
+              border: '#E2E8F0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- PDF.js for PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    html.dark body {
+      background-color: #020617;
+      color: #F1F5F9;
+    }
+    /* Global Dark Mode surface & typography polish for dynamic views */
+    html.dark .bg-white { background-color: #0F172A !important; }
+    html.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.95) !important; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/50 { background-color: #1E293B !important; }
+    html.dark .bg-slate-100 { background-color: #1E293B !important; }
+    html.dark .bg-slate-200\/70 { background-color: #1E293B !important; }
+    html.dark .border-slate-200 { border-color: #334155 !important; }
+    html.dark .border-slate-100 { border-color: #1E293B !important; }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1E293B !important; }
+    html.dark .text-slate-900 { color: #F8FAFC !important; }
+    html.dark .text-slate-800 { color: #E2E8F0 !important; }
+    html.dark .text-slate-700 { color: #CBD5E1 !important; }
+    html.dark .text-slate-600 { color: #94A3B8 !important; }
+    html.dark .text-slate-500 { color: #94A3B8 !important; }
+    html.dark input, html.dark select, html.dark textarea {
+      background-color: #0B1120 !important;
+      color: #F1F5F9 !important;
+      border-color: #334155 !important;
+    }
+    html.dark .bg-blue-50, html.dark .bg-blue-50\/70 { background-color: rgba(37, 99, 235, 0.16) !important; }
+    html.dark .bg-teal-50, html.dark .bg-teal-50\/70 { background-color: rgba(13, 148, 136, 0.16) !important; }
+    html.dark .bg-rose-50, html.dark .bg-rose-50\/70, html.dark .bg-rose-50\/60 { background-color: rgba(225, 29, 72, 0.15) !important; }
+    html.dark .bg-amber-50, html.dark .bg-amber-50\/70, html.dark .bg-amber-50\/60 { background-color: rgba(245, 158, 11, 0.14) !important; }
+    html.dark .bg-emerald-50, html.dark .bg-emerald-50\/70, html.dark .bg-emerald-50\/60 { background-color: rgba(16, 185, 129, 0.15) !important; }
+    html.dark .border-blue-100, html.dark .border-blue-200 { border-color: rgba(59, 130, 246, 0.35) !important; }
+    html.dark .border-rose-100, html.dark .border-rose-200 { border-color: rgba(244, 63, 94, 0.35) !important; }
+    html.dark .border-amber-100, html.dark .border-amber-200\/70 { border-color: rgba(245, 158, 11, 0.35) !important; }
+    html.dark .border-emerald-100, html.dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.35) !important; }
+    html.dark .text-blue-700, html.dark .text-blue-800 { color: #93C5FD !important; }
+    html.dark .text-teal-700, html.dark .text-teal-600 { color: #5EEAD4 !important; }
+    html.dark .text-rose-700, html.dark .text-rose-800, html.dark .text-rose-900 { color: #FDA4AF !important; }
+    html.dark .text-amber-700, html.dark .text-amber-800, html.dark .text-amber-950 { color: #FDE68A !important; }
+    html.dark .text-emerald-700, html.dark .text-emerald-800, html.dark .text-emerald-900 { color: #6EE7B7 !important; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Cloze styling */
+    .cloze-blank {
+      display: inline-block;
+      background-color: #DBEAFE;
+      color: #1D4ED8;
+      font-weight: 700;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px dashed #3B82F6;
+      cursor: pointer;
+    }
+    html.dark .cloze-blank {
+      background-color: rgba(59, 130, 246, 0.25);
+      color: #93C5FD;
+    }
+    .cloze-revealed {
+      display: inline-block;
+      background-color: #CCFBF1;
+      color: #0F766E;
+      font-weight: 700;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid #14B8A6;
+    }
+    html.dark .cloze-revealed {
+      background-color: rgba(20, 184, 166, 0.25);
+      color: #5EEAD4;
+    }
+
+    /* Strikethrough option */
+    .option-eliminated {
+      text-decoration: line-through;
+      opacity: 0.45;
+      background-color: #F1F5F9 !important;
+    }
+    html.dark .option-eliminated {
+      background-color: #1E293B !important;
+    }
+
+    /* Safe area bottom for iPhone */
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 12px);
+    }
+    .pt-safe {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    /* Smooth fade */
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+  <!-- ==================== DESKTOP SIDEBAR ==================== -->
+  <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
+    <div class="p-6 flex items-center gap-3 border-b border-slate-100">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white shadow-sm">
+        <i class="fa-solid fa-stethoscope text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">MedFlow</h1>
+        <p class="text-[11px] font-medium text-slate-500 mt-1">Estudos Clínicos & FSRS</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+      <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
+        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+        <span>Dashboard</span>
+      </button>
+      <button data-tab="subjects" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
+        <i class="fa-solid fa-book-medical w-5 text-center"></i>
+        <span>Matérias & PDFs</span>
+      </button>
+      <button data-tab="flashcards" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
+        <i class="fa-solid fa-layer-group w-5 text-center"></i>
+        <span>Flashcards FSRS</span>
+        <span id="badge-due-desktop" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 hidden">0</span>
+      </button>
+      <button data-tab="questions" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
+        <i class="fa-solid fa-clipboard-question w-5 text-center"></i>
+        <span>Questões IA</span>
+      </button>
+      <button data-tab="errors" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
+        <i class="fa-solid fa-triangle-exclamation w-5 text-center"></i>
+        <span>Caderno de Erros</span>
+        <span id="badge-err-desktop" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 hidden">0</span>
+      </button>
+      <button data-tab="cases" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
+        <i class="fa-solid fa-user-doctor w-5 text-center"></i>
+        <span>Casos & OSCE</span>
+      </button>
+      <button data-tab="pomodoro" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
+        <i class="fa-solid fa-stopwatch w-5 text-center"></i>
+        <span>Pomodoro</span>
+        <span id="badge-pomo-desktop" class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 hidden">ON</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-100 space-y-2">
+      <button onclick="window.app.toggleTheme()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+        <i id="theme-icon-desktop" class="fa-solid fa-moon text-sm"></i>
+        <span id="theme-label-desktop">Modo Escuro</span>
+      </button>
+      <button onclick="window.app.openPwaModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+        <i class="fa-brands fa-apple text-sm"></i>
+        <span>Instalar no iPhone</span>
+      </button>
+      <button onclick="window.app.openSettingsModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-50 text-xs font-medium transition">
+        <i class="fa-solid fa-gear"></i>
+        <span>Configurações & Conta</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MOBILE TOP HEADER ==================== -->
+  <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 pt-safe flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white shadow-sm">
+        <i class="fa-solid fa-stethoscope text-sm"></i>
+      </div>
+      <span class="font-extrabold text-base tracking-tight text-slate-900">MedFlow</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="window.app.toggleTheme()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100" title="Alternar Modo Escuro">
+        <i id="theme-icon-mobile" class="fa-solid fa-moon text-base"></i>
+      </button>
+      <button onclick="window.app.openPwaModal()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100" title="Instalar no iPhone">
+        <i class="fa-brands fa-apple text-base"></i>
+      </button>
+      <button onclick="window.app.openSettingsModal()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100" title="Configurações">
+        <i class="fa-solid fa-gear text-base"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 md:ml-64 pb-24 md:pb-10 min-h-screen">
+    <!-- Loading Screen Overlay (Initial Auth) -->
+    <div id="app-loader" class="fixed inset-0 bg-slate-50/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white animate-pulse shadow-lg">
+        <i class="fa-solid fa-stethoscope text-xl"></i>
+      </div>
+      <p class="text-sm font-semibold text-slate-700">Sincronizando MedFlow na nuvem...</p>
+    </div>
+
+    <!-- Login Screen Overlay (Produção / Vercel / iPhone) -->
+    <div id="auth-screen" class="hidden fixed inset-0 bg-slate-50 dark:bg-slate-950 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xl w-full max-w-sm p-7 text-center space-y-6 fade-in">
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white shadow-md">
+            <i class="fa-solid fa-stethoscope text-2xl"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">MedFlow</h1>
+            <p class="text-xs text-slate-500 mt-1">Plataforma de Estudos Clínicos, FSRS &amp; OSCE</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <button id="btn-google-login" onclick="window.app.loginWithGoogle()" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2.5">
+            <i class="fa-brands fa-google text-base"></i>
+            <span>Entrar com Google</span>
+          </button>
+          <button id="btn-anon-login" onclick="window.app.loginAnonymously()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            Continuar como Convidado (neste dispositivo)
+          </button>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Entre com sua conta Google para manter suas matérias, flashcards e revisões sincronizados entre computador e iPhone.
+        </p>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-section space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Dashboard de Prontidão</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Visão clínica do seu desempenho, retenção FSRS e prioridades para a prova.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Nuvem Ativa
+            </span>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="dashboard-kpis">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Plano de Hoje + Notificações -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Plano de Hoje -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">Plano de Hoje</h3>
+                  <p class="text-xs text-slate-500">Fila acionável baseada em urgência e curva de esquecimento</p>
+                </div>
+              </div>
+            </div>
+            <div id="today-plan-list" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Central de Notificações -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2.5 mb-3">
+                <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                  <i class="fa-solid fa-bell"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">Revisão Espaçada</h3>
+                  <p class="text-xs text-slate-500">Alertas de lembrete diário</p>
+                </div>
+              </div>
+
+              <div class="space-y-4 mt-4">
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <div>
+                    <p class="text-xs font-bold text-slate-800">Notificações Push</p>
+                    <p class="text-[11px] text-slate-500" id="notif-permission-text">Status: Verificando...</p>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="notif-toggle" class="sr-only peer" onchange="window.app.toggleNotifications(this.checked)">
+                    <div class="w-10 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600"></div>
+                  </label>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Horários preferidos</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input type="time" id="notif-time-1" value="08:00" onchange="window.app.saveNotificationSettings()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none" />
+                    <input type="time" id="notif-time-2" value="19:30" onchange="window.app.saveNotificationSettings()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col gap-2">
+              <button onclick="window.app.testNotification()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i> Testar Notificação de Revisão
+              </button>
+              <button onclick="window.app.openPwaModal()" class="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition flex items-center justify-center gap-2">
+                <i class="fa-brands fa-apple"></i> Guia: Instalar no iPhone (PWA)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score de Prontidão por Matéria (Cards) -->
+        <div>
+          <h3 class="font-bold text-slate-900 text-base mb-3">Prontidão por Matéria</h3>
+          <div id="subject-readiness-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-sm mb-1">Prontidão vs. Retenção FSRS (%)</h3>
+            <p class="text-xs text-slate-500 mb-4">Comparativo de domínio por disciplina</p>
+            <div class="h-64 relative">
+              <canvas id="chart-readiness"></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-sm mb-1">Taxonomia de Erros</h3>
+            <p class="text-xs text-slate-500 mb-4">Onde você está perdendo mais pontos nas questões</p>
+            <div class="h-64 relative flex items-center justify-center">
+              <canvas id="chart-errors"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MATÉRIAS & PDFs ==================== -->
+      <section id="tab-subjects" class="tab-section hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Matérias, Tópicos & PDFs</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Gerencie seu semestre e faça ingestão multimodal de aulas e slides com IA.</p>
+          </div>
+          <button onclick="window.app.openSubjectModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+            <i class="fa-solid fa-plus"></i> Nova Matéria
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Lista de Matérias (Coluna Esquerda) -->
+          <div class="lg:col-span-4 space-y-3" id="subjects-list-container">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Detalhes da Matéria Selecionada (Coluna Direita) -->
+          <div class="lg:col-span-8 space-y-6" id="subject-detail-container">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: FLASHCARDS FSRS ==================== -->
+      <section id="tab-flashcards" class="tab-section hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Flashcards (Motor FSRS)</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Revisão espaçada otimizada com suporte a Cloze e atalhos de teclado.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="window.app.openAiFlashcardsModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar com IA
+            </button>
+            <button onclick="window.app.openManualFlashcardModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-plus"></i> Novo Card
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtro por Matéria + Estatísticas da Fila -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-center gap-3 flex-wrap">
+            <label class="text-xs font-bold text-slate-600 uppercase tracking-wider">Filtrar Matéria:</label>
+            <select id="fc-subject-filter" onchange="window.app.renderFlashcardsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none">
+              <option value="all">Todas as Matérias</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-100">
+              Vencem hoje: <strong id="fc-due-count">0</strong>
+            </span>
+            <span class="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 border border-teal-100">
+              Novos: <strong id="fc-new-count">0</strong>
+            </span>
+            <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">
+              Total: <strong id="fc-total-count">0</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Área de Revisão Ativa -->
+        <div id="fc-review-stage" class="max-w-2xl mx-auto">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Lista de Cards do Baralho (Colapsável/Resumo) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900 text-sm">Cards no Baralho Filtrado</h3>
+            <span class="text-xs text-slate-400 hidden sm:inline">Atalhos na revisão: [Espaço] Virar • [1-4] Avaliar</span>
+          </div>
+          <div id="fc-deck-list" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: QUESTÕES IA ==================== -->
+      <section id="tab-questions" class="tab-section hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Questões Integradas com Gemini</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Gere vinhetas clínicas estilo residência ancoradas nos seus PDFs e aulas.</p>
+          </div>
+          <button id="btn-back-q-config" onclick="window.app.showQuestionConfig()" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            <i class="fa-solid fa-arrow-left"></i> Novo Simulado
+          </button>
+        </div>
+
+        <!-- Configurador de Questões -->
+        <div id="q-config-panel" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Matéria</label>
+              <select id="q-subject" onchange="window.app.updateQuestionTopicsAndMaterials()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Tópico (Opcional)</label>
+              <select id="q-topic" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Ancorar em Material/PDF</label>
+              <select id="q-material" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                <option value="">Conhecimento geral / Diretrizes</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Quantidade de Questões</label>
+              <select id="q-count" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                <option value="3" selected>3 questões (Rápido)</option>
+                <option value="5">5 questões (Bloco padrão)</option>
+                <option value="8">8 questões (Simulado)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Estilo da Questão</label>
+              <select id="q-style" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                <option value="Vinheta Clínica / Residência">Vinheta Clínica / Residência</option>
+                <option value="Diagnóstico Diferencial">Diagnóstico Diferencial</option>
+                <option value="Conduta Imediata">Conduta Imediata</option>
+                <option value="Conceitual">Conceitual / Fisiopatologia</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Nível de Dificuldade</label>
+              <select id="q-difficulty" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                <option value="Intermediário">Intermediário (Graduação)</option>
+                <option value="Difícil / Residência R1" selected>Difícil (Residência Médica)</option>
+                <option value="Básico / Fixação">Básico / Fixação</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p class="text-xs text-slate-500"><i class="fa-solid fa-circle-info text-blue-500 mr-1"></i> Comentários detalhados alternativa por alternativa gerados pelo Gemini.</p>
+            <button id="btn-generate-questions" onclick="window.app.generateQuestions()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Simulado com IA
+            </button>
+          </div>
+        </div>
+
+        <!-- Runner de Questões -->
+        <div id="q-runner-panel" class="hidden space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Histórico Recente de Questões -->
+        <div id="q-history-panel" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-bold text-slate-900 text-sm mb-3">Desempenho Recente em Questões</h3>
+          <div id="q-history-list" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: CADERNO DE ERROS ==================== -->
+      <section id="tab-errors" class="tab-section hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Caderno de Erros Inteligente</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Transforme cada erro de prova em um micro-card cirúrgico no seu FSRS.</p>
+          </div>
+          <button onclick="window.app.openErrorModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
+            <i class="fa-solid fa-plus"></i> Registrar Erro Manual
+          </button>
+        </div>
+
+        <!-- Filtros do Caderno de Erros -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center gap-3 shadow-sm">
+          <select id="err-filter-subject" onchange="window.app.renderErrorsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 outline-none">
+            <option value="all">Todas as Matérias</option>
+          </select>
+          <select id="err-filter-taxonomy" onchange="window.app.renderErrorsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 outline-none">
+            <option value="all">Todas as Taxonomias</option>
+            <option value="Lacuna de Conteúdo">Lacuna de Conteúdo</option>
+            <option value="Confusão de Diagnóstico Diferencial">Confusão de Diagnóstico Diferencial</option>
+            <option value="Conduta / Critério Trocado">Conduta / Critério Trocado</option>
+            <option value="Leitura / Pegadinha">Leitura / Pegadinha</option>
+          </select>
+          <select id="err-filter-status" onchange="window.app.renderErrorsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 outline-none">
+            <option value="pending">Pendentes</option>
+            <option value="resolved">Dominados</option>
+            <option value="all">Todos</option>
+          </select>
+        </div>
+
+        <!-- Lista de Erros -->
+        <div id="errors-list-container" class="space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: CASOS CLÍNICOS & OSCE ==================== -->
+      <section id="tab-cases" class="tab-section hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Casos Clínicos & Prova Prática OSCE</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Treine raciocínio clínico progressivo e estações práticas cronometradas.</p>
+          </div>
+          <!-- Mode Switcher -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-200/70 self-start">
+            <button id="mode-btn-case" onclick="window.app.switchCaseMode('progressive')" class="px-4 py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">
+              Caso Progressivo
+            </button>
+            <button id="mode-btn-osce" onclick="window.app.switchCaseMode('osce')" class="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+              Estação OSCE
+            </button>
+          </div>
+        </div>
+
+        <!-- MODO A: CASO CLÍNICO PROGRESSIVO -->
+        <div id="case-mode-progressive" class="space-y-5">
+          <div id="prog-setup" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row items-end gap-4">
+            <div class="flex-1 w-full">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Matéria / Área Clínica</label>
+              <select id="prog-subject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 outline-none"></select>
+            </div>
+            <div class="flex-1 w-full">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Foco / Tema (ou deixe em branco para aleatório)</label>
+              <input id="prog-theme" type="text" placeholder="Ex.: Dor torácica, Dispneia, Abdome agudo..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <button id="btn-start-prog" onclick="window.app.startProgressiveCase()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition whitespace-nowrap">
+              <i class="fa-solid fa-play mr-1.5"></i> Iniciar Atendimento
+            </button>
+          </div>
+
+          <div id="prog-active-area" class="hidden space-y-4">
+            <!-- Stepper 5 etapas -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm overflow-x-auto">
+              <div class="flex items-center justify-between min-w-[500px] gap-2" id="prog-stepper">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Chat / Interação -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[460px]">
+              <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 rounded-t-2xl">
+                <div>
+                  <h4 id="prog-case-title" class="font-bold text-sm text-slate-900">Atendimento Clínico</h4>
+                  <p id="prog-step-hint" class="text-xs text-slate-500">Etapa 1: Faça perguntas de anamnese ao paciente.</p>
+                </div>
+                <button onclick="window.app.advanceProgressiveStep()" id="btn-next-prog-step" class="px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
+                  Avançar Etapa <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+              <div id="prog-chat-log" class="flex-1 p-5 overflow-y-auto space-y-3"></div>
+              <div class="p-3 border-t border-slate-100 flex gap-2">
+                <input id="prog-user-input" type="text" placeholder="Digite sua pergunta, exame físico, hipótese ou conduta..." onkeydown="if(event.key==='Enter') window.app.sendProgressiveMessage()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                <button id="btn-send-prog" onclick="window.app.sendProgressiveMessage()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="prog-report-area" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4"></div>
+        </div>
+
+        <!-- MODO B: ESTAÇÃO PRÁTICA OSCE -->
+        <div id="case-mode-osce" class="hidden space-y-5">
+          <div id="osce-setup" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row items-end gap-4">
+            <div class="flex-1 w-full">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Área da Estação OSCE</label>
+              <select id="osce-subject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 outline-none"></select>
+            </div>
+            <div class="w-full sm:w-44">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Tempo da Estação</label>
+              <select id="osce-duration" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 outline-none">
+                <option value="300">5 minutos</option>
+                <option value="600" selected>10 minutos</option>
+              </select>
+            </div>
+            <button id="btn-start-osce" onclick="window.app.startOsceStation()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition whitespace-nowrap">
+              <i class="fa-solid fa-stopwatch mr-1.5"></i> Gerar Estação OSCE
+            </button>
+          </div>
+
+          <div id="osce-active-area" class="hidden space-y-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: POMODORO INTEGRADO ==================== -->
+      <section id="tab-pomodoro" class="tab-section hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Pomodoro de Foco Clínico</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Gerencie blocos de estudo com registro automático na nuvem e mini-timer flutuante.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="window.app.togglePomoMute()" id="btn-pomo-mute" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center gap-2">
+              <i class="fa-solid fa-volume-high text-teal-600"></i> <span>Som Ativo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Timer Principal -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col items-center justify-between space-y-6">
+            <!-- Presets -->
+            <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+              <button onclick="window.app.setPomoPreset('classic')" id="pomo-preset-classic" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-blue-600 text-white border-blue-600">
+                Clássico (25/5/15)
+              </button>
+              <button onclick="window.app.setPomoPreset('clinical')" id="pomo-preset-clinical" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300">
+                Bloco Clínico (50/10/20)
+              </button>
+              <button onclick="window.app.setPomoPreset('custom')" id="pomo-preset-custom" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300">
+                Personalizado
+              </button>
+            </div>
+
+            <!-- Custom Inputs (Collapsible) -->
+            <div id="pomo-custom-panel" class="hidden w-full grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Foco (min)</label>
+                <input id="pomo-in-focus" type="number" min="1" max="120" value="25" onchange="window.app.applyCustomPomo()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-center" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Pausa Curta</label>
+                <input id="pomo-in-short" type="number" min="1" max="60" value="5" onchange="window.app.applyCustomPomo()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-center" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Pausa Longa</label>
+                <input id="pomo-in-long" type="number" min="1" max="60" value="15" onchange="window.app.applyCustomPomo()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-center" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ciclos</label>
+                <input id="pomo-in-cycles" type="number" min="1" max="10" value="4" onchange="window.app.applyCustomPomo()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-center" />
+              </div>
+            </div>
+
+            <!-- Circular SVG Progress -->
+            <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
+                <circle cx="110" cy="110" r="98" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="10" />
+                <circle id="pomo-ring" cx="110" cy="110" r="98" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" stroke-dasharray="615.75" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.5s linear, stroke 0.3s ease;" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="pomo-phase-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-blue-50 text-blue-700 mb-2">Foco</span>
+                <span id="pomo-time-display" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 tabular-nums">25:00</span>
+                <span id="pomo-cycle-display" class="text-xs font-semibold text-slate-500 mt-1.5">Ciclo 1 de 4</span>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center gap-3">
+              <button onclick="window.app.resetPomo()" class="w-11 h-11 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center transition" title="Reiniciar">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+              <button id="btn-pomo-play" onclick="window.app.togglePomo()" class="px-8 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-play"></i> <span>Iniciar Foco</span>
+              </button>
+              <button onclick="window.app.skipPomoPhase()" class="w-11 h-11 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center transition" title="Pular Etapa">
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Configuração da Sessão & Histórico -->
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Vincular Matéria & Meta -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+              <h3 class="font-bold text-slate-900 text-sm">Vincular Sessão de Estudo</h3>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Matéria</label>
+                <select id="pomo-subject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Meta / Tarefa (Opcional)</label>
+                <input id="pomo-goal" type="text" placeholder="Ex.: Revisar 30 flashcards de SCA ou fazer 10 questões" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+
+            <!-- Resumo de Hoje -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <p class="text-[11px] font-bold text-slate-500 uppercase">Pomodoros Hoje</p>
+                <p id="pomo-today-count" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <p class="text-[11px] font-bold text-slate-500 uppercase">Foco Hoje</p>
+                <p id="pomo-today-mins" class="text-2xl font-extrabold text-teal-600 mt-1">0 min</p>
+              </div>
+            </div>
+
+            <!-- Histórico Diário -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 class="font-bold text-slate-900 text-sm mb-3">Sessões Concluídas Hoje</h3>
+              <div id="pomo-history-list" class="space-y-2 max-h-56 overflow-y-auto">
+                <p class="text-xs text-slate-400">Nenhuma sessão concluída hoje.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== FLOATING POMODORO MINI-TIMER WIDGET ==================== -->
+  <div id="pomo-floating-widget" class="hidden fixed bottom-20 right-3 md:bottom-6 md:right-6 z-40 bg-slate-900 text-white rounded-full shadow-xl border border-slate-700 px-3.5 py-2 flex items-center gap-2.5 fade-in">
+    <button onclick="window.app.switchTab('pomodoro')" class="flex items-center gap-2 text-xs font-extrabold tracking-tight hover:text-blue-300 transition" title="Abrir Pomodoro">
+      <span id="pomo-mini-dot" class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span>
+      <span id="pomo-mini-time" class="tabular-nums text-sm">25:00</span>
+    </button>
+    <div class="h-4 w-px bg-slate-700"></div>
+    <button onclick="window.app.togglePomo()" id="pomo-mini-play" class="w-7 h-7 rounded-full bg-blue-600 hover:bg-blue-500 flex items-center justify-center text-xs transition" title="Pausar/Retomar">
+      <i class="fa-solid fa-pause"></i>
+    </button>
+    <button onclick="window.app.resetPomo()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-xs text-slate-300 transition" title="Reiniciar">
+      <i class="fa-solid fa-rotate-left"></i>
+    </button>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION (iPhone Style) ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-30 pb-safe">
+    <div class="grid grid-cols-7 gap-0.5 px-1 pt-1.5 pb-1" id="mobile-nav">
+      <button data-tab="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-slate-500">
+        <i class="fa-solid fa-chart-pie text-sm"></i>
+        <span class="text-[9px] font-semibold mt-0.5">Início</span>
+      </button>
+      <button data-tab="subjects" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-slate-500">
+        <i class="fa-solid fa-book-medical text-sm"></i>
+        <span class="text-[9px] font-semibold mt-0.5">Matérias</span>
+      </button>
+      <button data-tab="flashcards" class="mob-nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-lg text-slate-500">
+        <i class="fa-solid fa-layer-group text-sm"></i>
+        <span class="text-[9px] font-semibold mt-0.5">Cards</span>
+        <span id="badge-due-mob" class="hidden absolute top-0.5 right-1 w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+      </button>
+      <button data-tab="questions" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-slate-500">
+        <i class="fa-solid fa-clipboard-question text-sm"></i>
+        <span class="text-[9px] font-semibold mt-0.5">Questões</span>
+      </button>
+      <button data-tab="errors" class="mob-nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-lg text-slate-500">
+        <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+        <span class="text-[9px] font-semibold mt-0.5">Erros</span>
+      </button>
+      <button data-tab="cases" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-slate-500">
+        <i class="fa-solid fa-user-doctor text-sm"></i>
+        <span class="text-[9px] font-semibold mt-0.5">OSCE</span>
+      </button>
+      <button data-tab="pomodoro" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-slate-500">
+        <i class="fa-solid fa-stopwatch text-sm"></i>
+        <span class="text-[9px] font-semibold mt-0.5">Foco</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== GLOBAL MODAL CONTAINER ==================== -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) window.app.closeModal()">
+    <div id="modal-box" class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 fade-in">
+      <!-- Dynamic Modal Content -->
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // ==================== 1. FIREBASE & GLOBAL CONFIG ====================
+    const isCanvasEnv = typeof __firebase_config !== 'undefined';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'medflow-prod';
+
+    // Configuração do seu projeto Firebase (usada automaticamente na Vercel / produção)
+    const PRODUCTION_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDKJX3dU-eaKNm45jmRpxc3RKqb5pYGV-A",
+      authDomain: "medflow-44303.firebaseapp.com",
+      projectId: "medflow-44303",
+      storageBucket: "medflow-44303.firebasestorage.app",
+      messagingSenderId: "143464357590",
+      appId: "1:143464357590:web:172739cdac2592633ef377",
+      measurementId: "G-68CQRX8VNE"
+    };
+
+    let firebaseConfig = PRODUCTION_FIREBASE_CONFIG;
+    try {
+      if (isCanvasEnv) {
+        firebaseConfig = JSON.parse(__firebase_config);
+      }
+    } catch (e) {
+      firebaseConfig = PRODUCTION_FIREBASE_CONFIG;
+    }
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribers = [];
+
+    // ==================== 2. IN-MEMORY STATE ====================
+    const state = {
+      activeTab: 'dashboard',
+      selectedSubjectId: null,
+      subjects: [],
+      topics: [],
+      materials: [],
+      flashcards: [],
+      attempts: [],
+      errors: [],
+      pomodoros: [],
+      settings: {
+        notifEnabled: false,
+        notifTime1: '08:00',
+        notifTime2: '19:30',
+        theme: null,
+        seeded: false
+      },
+      // Pomodoro timer state
+      pomo: {
+        preset: 'classic',
+        focusMin: 25,
+        shortMin: 5,
+        longMin: 15,
+        cyclesBeforeLong: 4,
+        phase: 'focus', // 'focus' | 'short' | 'long'
+        cycle: 1,
+        timeLeft: 25 * 60,
+        totalSeconds: 25 * 60,
+        running: false,
+        muted: false,
+        interval: null
+      },
+      // Flashcard review session state
+      fcReview: {
+        queue: [],
+        currentIndex: 0,
+        revealed: false
+      },
+      // Questions runner state
+      qRunner: {
+        active: false,
+        subjectId: null,
+        topicId: null,
+        questions: [],
+        currentIndex: 0,
+        answers: {}, // index -> letter
+        eliminated: {}, // index -> Set of letters
+        submitted: {}, // index -> boolean
+        timerSeconds: 0,
+        timerInterval: null
+      },
+      // Progressive clinical case state
+      progCase: {
+        active: false,
+        subjectName: '',
+        step: 0, // 0..4
+        steps: ['1. Anamnese', '2. Exame Físico', '3. Hipóteses', '4. Exames', '5. Conduta'],
+        history: [], // {role, text}
+        caseContext: ''
+      },
+      // OSCE state
+      osce: {
+        active: false,
+        station: null,
+        timeLeft: 600,
+        timerInterval: null
+      },
+      charts: {
+        readiness: null,
+        errors: null
+      }
+    };
+
+    // ==================== 3. FSRS ENGINE (Pure JS Implementation) ====================
+    // Ratings: 1 = Errei (Again), 2 = Difícil (Hard), 3 = Bom (Good), 4 = Fácil (Easy)
+    const FSRS = {
+      calculateNext(card, rating) {
+        const now = Date.now();
+        let s = Number(card.stability) || 0;
+        let d = Number(card.difficulty) || 5.0; // 1 to 10
+        let reps = Number(card.reps) || 0;
+        let lapses = Number(card.lapses) || 0;
+        let stateStr = card.state || 'new';
+
+        let intervalDays = 0;
+
+        if (stateStr === 'new' || reps === 0) {
+          // Initial stability and difficulty
+          const initS = { 1: 0.007, 2: 0.5, 3: 1.5, 4: 4.0 }; // 0.007 days ~ 10 min
+          const initD = { 1: 7.2, 2: 6.0, 3: 5.0, 4: 3.5 };
+          s = initS[rating];
+          d = initD[rating];
+          reps = rating === 1 ? 0 : 1;
+          lapses = rating === 1 ? lapses + 1 : lapses;
+          stateStr = rating === 1 ? 'relearning' : 'review';
+          intervalDays = s;
+        } else {
+          // Update difficulty
+          d = Math.min(10, Math.max(1, d + (3 - rating) * 0.65));
+
+          if (rating === 1) {
+            lapses += 1;
+            s = Math.max(0.007, s * 0.25);
+            stateStr = 'relearning';
+            intervalDays = 0.007; // 10 min
+          } else {
+            const factor = rating === 2 ? 1.25 : rating === 3 ? (2.4 - (d - 1) * 0.1) : (3.3 - (d - 1) * 0.12);
+            s = Math.max(0.5, s * Math.max(1.15, factor));
+            reps += 1;
+            stateStr = 'review';
+            intervalDays = s;
+          }
+        }
+
+        const dueDate = now + Math.round(intervalDays * 24 * 60 * 60 * 1000);
+        return {
+          stability: Number(s.toFixed(3)),
+          difficulty: Number(d.toFixed(2)),
+          reps,
+          lapses,
+          state: stateStr,
+          dueDate,
+          lastReviewed: now,
+          intervalDays
+        };
+      },
+      formatInterval(days) {
+        if (days < 0.04) return '10 min';
+        if (days < 1) return `${Math.max(1, Math.round(days * 24))} h`;
+        if (days < 30) return `${Math.round(days)} dia${Math.round(days) > 1 ? 's' : ''}`;
+        const months = (days / 30).toFixed(1);
+        return `${months} meses`;
+      },
+      estimateRetention(card) {
+        if (!card.lastReviewed || !card.stability || card.state === 'new') return 0;
+        const elapsedDays = Math.max(0, (Date.now() - card.lastReviewed) / (1000 * 60 * 60 * 24));
+        // FSRS forgetting curve approximation: R = (1 + t / (9 * S))^-1
+        const r = Math.pow(1 + elapsedDays / (9 * Math.max(0.1, card.stability)), -1);
+        return Math.round(r * 100);
+      }
+    };
+
+    // ==================== 4. GEMINI API HELPER (with Exponential Backoff) ====================
+    async function callGemini({ prompt, systemInstruction = '', expectJson = false, inlineImage = null }) {
+      const userSavedKey = (localStorage.getItem('medflow_gemini_api_key') || '').trim();
+      const apiKey = userSavedKey || ""; // No Canvas o ambiente fornece automaticamente; na Vercel usa a chave salva no aparelho
+
+      if (!isCanvasEnv && !apiKey) {
+        window.app.openSettingsModal(true);
+        throw new Error('Cole sua chave gratuita do Gemini em Configurações & Conta para usar a IA.');
+      }
+
+      const modelName = userSavedKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+      const parts = [{ text: prompt }];
+      if (inlineImage && inlineImage.data && inlineImage.mimeType) {
+        parts.push({
+          inlineData: {
+            mimeType: inlineImage.mimeType,
+            data: inlineImage.data
+          }
+        });
+      }
+
+      const payload = {
+        contents: [{ role: "user", parts }],
+        generationConfig: expectJson ? { responseMimeType: "application/json" } : {}
+      };
+      if (systemInstruction) {
+        payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+      }
+
+      const delays = [1000, 2000, 4000];
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Resposta vazia da IA.");
+
+          if (expectJson) {
+            const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+            return JSON.parse(cleaned);
+          }
+          return text;
+        } catch (err) {
+          lastError = err;
+          if (attempt < delays.length) {
+            await new Promise(res => setTimeout(res, delays[attempt]));
+          }
+        }
+      }
+      throw new Error(`Falha ao comunicar com Gemini: ${lastError?.message || 'Erro desconhecido'}`);
+    }
+
+    // ==================== 5. FIRESTORE HELPERS ====================
+    function userCol(colName) {
+      return collection(db, 'artifacts', appId, 'users', currentUser.uid, colName);
+    }
+    function userDoc(colName, docId) {
+      return doc(db, 'artifacts', appId, 'users', currentUser.uid, colName, docId);
+    }
+
+    async function saveDoc(colName, data, id = null) {
+      if (!currentUser || !db) return null;
+      if (id) {
+        await setDoc(userDoc(colName, id), data, { merge: true });
+        return id;
+      } else {
+        const ref = await addDoc(userCol(colName), data);
+        return ref.id;
+      }
+    }
+
+    async function removeDoc(colName, id) {
+      if (!currentUser || !db) return;
+      await deleteDoc(userDoc(colName, id));
+    }
+
+    // ==================== 6. SEED INITIAL MEDICAL DATA ====================
+    async function seedInitialDataIfEmpty() {
+      if (!currentUser || !db) return;
+      const snap = await getDocs(userCol('subjects'));
+      if (!snap.empty) return;
+
+      const now = Date.now();
+      const dayMs = 24 * 60 * 60 * 1000;
+
+      const s1 = await saveDoc('subjects', {
+        name: 'Clínica Médica',
+        examDate: new Date(now + 18 * dayMs).toISOString().split('T')[0],
+        color: '#2563EB',
+        weight: 3,
+        isSample: true
+      });
+      const s2 = await saveDoc('subjects', {
+        name: 'Cirurgia Geral',
+        examDate: new Date(now + 26 * dayMs).toISOString().split('T')[0],
+        color: '#0D9488',
+        weight: 2,
+        isSample: true
+      });
+      const s3 = await saveDoc('subjects', {
+        name: 'Pediatria',
+        examDate: new Date(now + 35 * dayMs).toISOString().split('T')[0],
+        color: '#7C3AED',
+        weight: 2,
+        isSample: true
+      });
+      const s4 = await saveDoc('subjects', {
+        name: 'Ginecologia e Obstetrícia',
+        examDate: new Date(now + 12 * dayMs).toISOString().split('T')[0],
+        color: '#E11D48',
+        weight: 3,
+        isSample: true
+      });
+
+      const t1 = await saveDoc('topics', { subjectId: s1, title: 'Síndrome Coronariana Aguda (SCA)', status: 'Em revisão', mastery: 75, notes: 'ECG em até 10 min; AAS 300mg mastigado.', isSample: true });
+      const t2 = await saveDoc('topics', { subjectId: s1, title: 'Cetoacidose Diabética (CAD)', status: 'Em estudo', mastery: 50, notes: 'Checar K+ antes de iniciar insulina regular.', isSample: true });
+      const t3 = await saveDoc('topics', { subjectId: s2, title: 'Abdome Agudo Inflamatório', status: 'Dominado', mastery: 90, notes: 'Apendicite: dor periumbilical que migra para FID.', isSample: true });
+      const t4 = await saveDoc('topics', { subjectId: s3, title: 'Bronquiolite Viral Aguda', status: 'Em estudo', mastery: 60, notes: 'VSR é o principal agente; suporte + O2 se SatO2 < 90%.', isSample: true });
+      const t5 = await saveDoc('topics', { subjectId: s4, title: 'Pré-eclâmpsia e Eclâmpsia', status: 'Em revisão', mastery: 65, notes: 'Sulfato de magnésio (esquema Pritchard ou Zuspan).', isSample: true });
+
+      // Sample Flashcards (due today!)
+      await saveDoc('flashcards', {
+        subjectId: s1, topicId: t1,
+        front: 'Na SCA sem supra de ST, qual o tempo máximo recomendado para realização e interpretação do ECG na chegada ao PS?',
+        back: '{{c1::10 minutos}} a partir do primeiro contato médico.',
+        stability: 1.5, difficulty: 5.0, reps: 1, lapses: 0, state: 'review',
+        dueDate: now - 3600000, lastReviewed: now - 2 * dayMs, isSample: true
+      });
+      await saveDoc('flashcards', {
+        subjectId: s1, topicId: t2,
+        front: 'Na Cetoacidose Diabética, se o potássio sérico inicial for {{c1::< 3,3 mEq/L}}, qual a conduta imediata em relação à insulina?',
+        back: 'NÃO iniciar insulina! Repor potássio primeiro (20-30 mEq/h) até K+ ≥ 3,3 mEq/L para evitar arritmias fatais.',
+        stability: 0.5, difficulty: 6.2, reps: 1, lapses: 0, state: 'review',
+        dueDate: now - 1800000, lastReviewed: now - dayMs, isSample: true
+      });
+      await saveDoc('flashcards', {
+        subjectId: s4, topicId: t5,
+        front: 'Qual o antídoto utilizado em caso de intoxicação por Sulfato de Magnésio (perda do reflexo patelar / depressão respiratória)?',
+        back: '{{c1::Gluconato de cálcio a 10%}} (10 mL IV lento em 3-5 minutos).',
+        stability: 0, difficulty: 5.0, reps: 0, lapses: 0, state: 'new',
+        dueDate: now, lastReviewed: null, isSample: true
+      });
+
+      // Sample Errors
+      await saveDoc('errors', {
+        subjectId: s1, topicId: t2,
+        questionSummary: 'Paciente com CAD, glicemia 480 mg/dL, pH 7,12 e K+ 3,0 mEq/L. Marquei iniciar insulina regular em bomba imediatamente.',
+        taxonomy: 'Conduta / Critério Trocado',
+        takeaway: 'Sempre checar K+ antes da insulina na CAD: se K+ < 3,3 mEq/L, repor K+ antes de iniciar insulina.',
+        resolved: false,
+        createdAt: now - dayMs,
+        isSample: true
+      });
+      await saveDoc('errors', {
+        subjectId: s4, topicId: t5,
+        questionSummary: 'Gestante 32s com PA 150x100 e proteinúria negativa, porém plaquetas 85.000. Marquei Hipertensão Gestacional.',
+        taxonomy: 'Confusão de Diagnóstico Diferencial',
+        takeaway: 'Pré-eclâmpsia NÃO exige proteinúria se houver lesão de órgão-alvo (plaquetas < 100.000, Cr > 1,1, TGO/TGP 2x, edema pulmonar ou sintomas cerebrais).',
+        resolved: false,
+        createdAt: now - 2 * dayMs,
+        isSample: true
+      });
+
+      // Sample Attempts
+      await saveDoc('attempts', { subjectId: s1, isCorrect: true, createdAt: now - dayMs, isSample: true });
+      await saveDoc('attempts', { subjectId: s1, isCorrect: true, createdAt: now - dayMs, isSample: true });
+      await saveDoc('attempts', { subjectId: s1, isCorrect: false, createdAt: now - dayMs, isSample: true });
+      await saveDoc('attempts', { subjectId: s4, isCorrect: false, createdAt: now - dayMs, isSample: true });
+      await saveDoc('attempts', { subjectId: s2, isCorrect: true, createdAt: now - dayMs, isSample: true });
+    }
+
+    // ==================== 7. REALTIME LISTENERS ====================
+    function setupRealtimeListeners() {
+      unsubscribers.forEach(u => u());
+      unsubscribers = [];
+
+      const cols = ['subjects', 'topics', 'materials', 'flashcards', 'attempts', 'errors', 'pomodoros'];
+      cols.forEach(colName => {
+        const unsub = onSnapshot(userCol(colName), (snap) => {
+          state[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (colName === 'subjects' && !state.selectedSubjectId && state.subjects.length > 0) {
+            state.selectedSubjectId = state.subjects[0].id;
+          }
+          renderCurrentView();
+          updateGlobalBadges();
+        }, (err) => {
+          console.error(`Erro ao escutar ${colName}:`, err);
+        });
+        unsubscribers.push(unsub);
+      });
+
+      const unsubSettings = onSnapshot(userDoc('settings', 'prefs'), (snap) => {
+        if (snap.exists()) {
+          state.settings = { ...state.settings, ...snap.data() };
+          syncNotificationUI();
+          if (state.settings.theme) applyTheme(state.settings.theme);
+        }
+      }, (err) => console.error('Erro settings:', err));
+      unsubscribers.push(unsubSettings);
+    }
+
+    // ==================== 7B. DARK MODE THEME ====================
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#020617' : '#F8FAFC');
+
+      const dIcon = document.getElementById('theme-icon-desktop');
+      const dLabel = document.getElementById('theme-label-desktop');
+      const mIcon = document.getElementById('theme-icon-mobile');
+      if (dIcon) dIcon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-sm' : 'fa-solid fa-moon text-sm';
+      if (dLabel) dLabel.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
+      if (mIcon) mIcon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-base' : 'fa-solid fa-moon text-base';
+
+      if (state.activeTab === 'dashboard') renderDashboardCharts();
+    }
+
+    async function toggleTheme() {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const nextTheme = isCurrentlyDark ? 'light' : 'dark';
+      state.settings.theme = nextTheme;
+      applyTheme(nextTheme);
+      await saveDoc('settings', { theme: nextTheme }, 'prefs');
+    }
+
+    // ==================== 8. UI UTILITIES (Toasts, Modals, Helpers) ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white',
+        warning: 'bg-amber-500 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-xmark',
+        info: 'fa-circle-info',
+        warning: 'fa-triangle-exclamation'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold fade-in ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-box').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const target = new Date(dateStr + 'T00:00:00');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getSubjectReadiness(subject) {
+      const subCards = state.flashcards.filter(c => c.subjectId === subject.id);
+      const subAttempts = state.attempts.filter(a => a.subjectId === subject.id);
+      const subTopics = state.topics.filter(t => t.subjectId === subject.id);
+
+      // 1. FSRS Retention (0-100)
+      let retention = 50;
+      const reviewedCards = subCards.filter(c => c.lastReviewed);
+      if (reviewedCards.length > 0) {
+        retention = Math.round(reviewedCards.reduce((acc, c) => acc + FSRS.estimateRetention(c), 0) / reviewedCards.length);
+      } else if (subTopics.length > 0) {
+        retention = Math.round(subTopics.reduce((acc, t) => acc + (Number(t.mastery) || 0), 0) / subTopics.length);
+      }
+
+      // 2. Question Accuracy (0-100)
+      let accuracy = retention;
+      if (subAttempts.length > 0) {
+        const correct = subAttempts.filter(a => a.isCorrect).length;
+        accuracy = Math.round((correct / subAttempts.length) * 100);
+      }
+
+      // 3. Urgency penalty if exam is very close (< 7 days) and mastery is low
+      const dLeft = daysUntil(subject.examDate);
+      let urgencyFactor = 0;
+      if (dLeft !== null && dLeft <= 7 && dLeft >= 0) urgencyFactor = -5;
+
+      const score = Math.max(0, Math.min(100, Math.round(retention * 0.55 + accuracy * 0.45 + urgencyFactor)));
+      return { score, retention, accuracy, daysLeft: dLeft };
+    }
+
+    function updateGlobalBadges() {
+      const now = Date.now();
+      const dueCount = state.flashcards.filter(c => (c.dueDate || 0) <= now).length;
+      const pendingErrs = state.errors.filter(e => !e.resolved).length;
+
+      ['badge-due-desktop', 'badge-due-mob'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = dueCount;
+          el.classList.toggle('hidden', dueCount === 0);
+        }
+      });
+      const errBadge = document.getElementById('badge-err-desktop');
+      if (errBadge) {
+        errBadge.textContent = pendingErrs;
+        errBadge.classList.toggle('hidden', pendingErrs === 0);
+      }
+    }
+
+    // ==================== 9. NAVIGATION ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`tab-${tabName}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      // Desktop nav styles
+      document.querySelectorAll('#desktop-nav .nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+          isActive ? 'bg-blue-50 text-blue-700 shadow-xs' : 'text-slate-600 hover:bg-slate-50'
+        }`;
+      });
+
+      // Mobile nav styles
+      document.querySelectorAll('#mobile-nav .mob-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = `mob-nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-lg transition ${
+          isActive ? 'text-blue-600 bg-blue-50/70' : 'text-slate-500'
+        }`;
+      });
+
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentView() {
+      if (state.activeTab === 'dashboard') renderDashboard();
+      if (state.activeTab === 'subjects') renderSubjectsTab();
+      if (state.activeTab === 'flashcards') renderFlashcardsTab();
+      if (state.activeTab === 'questions') renderQuestionsTab();
+      if (state.activeTab === 'errors') renderErrorsTab();
+      if (state.activeTab === 'cases') renderCasesTab();
+      if (state.activeTab === 'pomodoro') renderPomodoroTab();
+      updatePomoUI();
+    }
+
+    // ==================== 10. TAB 1: DASHBOARD ====================
+    function renderDashboard() {
+      const now = Date.now();
+      const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+      const todayPomos = state.pomodoros.filter(p => (p.completedAt || 0) >= startOfToday.getTime());
+      const todayFocusMins = todayPomos.reduce((acc, p) => acc + (Number(p.durationMin) || 0), 0);
+
+      const dueCards = state.flashcards.filter(c => (c.dueDate || 0) <= now);
+      const pendingErrors = state.errors.filter(e => !e.resolved);
+      const totalAttempts = state.attempts.length;
+      const correctAttempts = state.attempts.filter(a => a.isCorrect).length;
+      const globalAcc = totalAttempts > 0 ? Math.round((correctAttempts / totalAttempts) * 100) : 0;
+
+      const avgReadiness = state.subjects.length > 0
+        ? Math.round(state.subjects.reduce((acc, s) => acc + getSubjectReadiness(s).score, 0) / state.subjects.length)
+        : 0;
+
+      // KPIs
+      document.getElementById('dashboard-kpis').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Prontidão Geral</p>
+          <p class="text-2xl font-extrabold text-slate-900 mt-1">${avgReadiness}%</p>
+          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+            <div class="bg-blue-600 h-full rounded-full" style="width:${avgReadiness}%"></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm cursor-pointer hover:border-blue-300 transition" onclick="window.app.switchTab('flashcards')">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Cards p/ Hoje</p>
+          <p class="text-2xl font-extrabold text-blue-600 mt-1">${dueCards.length}</p>
+          <p class="text-[11px] text-slate-400 mt-1">Fila FSRS ativa</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm cursor-pointer hover:border-teal-300 transition" onclick="window.app.switchTab('pomodoro')">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Foco Hoje</p>
+          <p class="text-2xl font-extrabold text-teal-600 mt-1">${todayFocusMins} min</p>
+          <p class="text-[11px] text-slate-400 mt-1">${todayPomos.length} bloco${todayPomos.length !== 1 ? 's' : ''} Pomodoro</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Taxa de Acerto</p>
+          <p class="text-2xl font-extrabold text-slate-900 mt-1">${globalAcc}%</p>
+          <p class="text-[11px] text-slate-400 mt-1">${totalAttempts} questões • ${pendingErrors.length} erros</p>
+        </div>
+      `;
+
+      // Plano de Hoje
+      const planItems = [];
+      if (dueCards.length > 0) {
+        planItems.push(`
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">Revisar ${dueCards.length} flashcard${dueCards.length > 1 ? 's' : ''} vencido${dueCards.length > 1 ? 's' : ''}</p>
+                <p class="text-xs text-slate-500">Mantenha sua curva de retenção FSRS acima de 85%</p>
+              </div>
+            </div>
+            <button onclick="window.app.switchTab('flashcards')" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Revisar</button>
+          </div>
+        `);
+      }
+      if (pendingErrors.length > 0) {
+        planItems.push(`
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-rose-50/70 border border-rose-100">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-rose-600 text-white flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">${pendingErrors.length} erro${pendingErrors.length > 1 ? 's' : ''} aguardando micro-card</p>
+                <p class="text-xs text-slate-500">Transforme falhas em flashcards cirúrgicos com IA</p>
+              </div>
+            </div>
+            <button onclick="window.app.switchTab('errors')" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Abrir</button>
+          </div>
+        `);
+      }
+
+      // Urgent subject
+      const urgentSubjects = [...state.subjects]
+        .map(s => ({ ...s, info: getSubjectReadiness(s) }))
+        .filter(s => s.info.daysLeft !== null && s.info.daysLeft >= 0)
+        .sort((a, b) => a.info.daysLeft - b.info.daysLeft);
+
+      if (urgentSubjects.length > 0) {
+        const top = urgentSubjects[0];
+        planItems.push(`
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-amber-50/70 border border-amber-100">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center"><i class="fa-solid fa-calendar-day"></i></div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">Prova próxima: ${escapeHtml(top.name)} (${top.info.daysLeft}d)</p>
+                <p class="text-xs text-slate-500">Prontidão atual em ${top.info.score}% — faça um bloco de questões</p>
+              </div>
+            </div>
+            <button onclick="window.app.switchTab('questions')" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">Treinar</button>
+          </div>
+        `);
+      }
+
+      document.getElementById('today-plan-list').innerHTML = planItems.length > 0
+        ? planItems.join('')
+        : `<div class="text-center py-6 text-slate-400 text-sm"><i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2 block"></i>Tudo em dia! Que tal simular um caso clínico OSCE?</div>`;
+
+      // Readiness Grid
+      const gridEl = document.getElementById('subject-readiness-grid');
+      if (state.subjects.length === 0) {
+        gridEl.innerHTML = `<div class="col-span-full text-center py-8 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">Nenhuma matéria cadastrada ainda.</div>`;
+      } else {
+        gridEl.innerHTML = state.subjects.map(s => {
+          const info = getSubjectReadiness(s);
+          const badgeColor = info.score >= 75 ? 'bg-emerald-50 text-emerald-700' : info.score >= 50 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700';
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition cursor-pointer" onclick="window.app.selectSubjectAndOpen('${s.id}')">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-3 h-3 rounded-full" style="background:${s.color || '#2563EB'}"></span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badgeColor}">${info.score}% pronto</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(s.name)}</h4>
+              <p class="text-xs text-slate-500 mt-1">
+                ${info.daysLeft !== null ? (info.daysLeft >= 0 ? `Prova em ${info.daysLeft} dias` : 'Prova realizada') : 'Sem data de prova'}
+              </p>
+              <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500 font-medium">
+                <span>FSRS: ${info.retention}%</span>
+                <span>Acertos: ${info.accuracy}%</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderDashboardCharts();
+    }
+
+    function renderDashboardCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#CBD5E1' : '#475569';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
+
+      // Chart 1: Readiness & Retention
+      const ctx1 = document.getElementById('chart-readiness');
+      if (ctx1) {
+        if (state.charts.readiness) state.charts.readiness.destroy();
+        const labels = state.subjects.map(s => s.name.length > 14 ? s.name.slice(0, 14) + '…' : s.name);
+        const readinessData = state.subjects.map(s => getSubjectReadiness(s).score);
+        const retentionData = state.subjects.map(s => getSubjectReadiness(s).retention);
+
+        state.charts.readiness = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Prontidão (%)', data: readinessData, backgroundColor: '#2563EB', borderRadius: 6 },
+              { label: 'Retenção FSRS (%)', data: retentionData, backgroundColor: '#0D9488', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { color: textColor }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor }, grid: { display: false } }
+            },
+            plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Montserrat', size: 11 } } } }
+          }
+        });
+      }
+
+      // Chart 2: Error Taxonomy
+      const ctx2 = document.getElementById('chart-errors');
+      if (ctx2) {
+        if (state.charts.errors) state.charts.errors.destroy();
+        const taxonomies = [
+          'Lacuna de Conteúdo',
+          'Confusão de Diagnóstico Diferencial',
+          'Conduta / Critério Trocado',
+          'Leitura / Pegadinha'
+        ];
+        const counts = taxonomies.map(t => state.errors.filter(e => e.taxonomy === t).length);
+        const hasData = counts.some(c => c > 0);
+
+        state.charts.errors = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: hasData ? taxonomies : ['Sem erros registrados'],
+            datasets: [{
+              data: hasData ? counts : [1],
+              backgroundColor: hasData ? ['#3B82F6', '#8B5CF6', '#F43F5E', '#F59E0B'] : [isDark ? '#334155' : '#E2E8F0'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Montserrat', size: 11 } } } }
+          }
+        });
+      }
+    }
+
+    // ==================== 11. TAB 2: MATÉRIAS, TÓPICOS & INGESTÃO ====================
+    function renderSubjectsTab() {
+      const listEl = document.getElementById('subjects-list-container');
+      if (state.subjects.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">Adicione sua primeira matéria para começar.</div>`;
+        document.getElementById('subject-detail-container').innerHTML = '';
+        return;
+      }
+
+      if (!state.subjects.find(s => s.id === state.selectedSubjectId)) {
+        state.selectedSubjectId = state.subjects[0].id;
+      }
+
+      listEl.innerHTML = state.subjects.map(s => {
+        const active = s.id === state.selectedSubjectId;
+        const dLeft = daysUntil(s.examDate);
+        const topicsCount = state.topics.filter(t => t.subjectId === s.id).length;
+        return `
+          <div onclick="window.app.selectSubject('${s.id}')" class="p-4 rounded-2xl border cursor-pointer transition ${
+            active ? 'bg-blue-50/70 border-blue-400 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'
+          }">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${s.color || '#2563EB'}"></span>
+                <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(s.name)}</h4>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="event.stopPropagation(); window.app.openSubjectModal('${s.id}')" class="p-1.5 text-slate-400 hover:text-blue-600" title="Editar"><i class="fa-solid fa-pen text-xs"></i></button>
+                <button onclick="event.stopPropagation(); window.app.deleteSubject('${s.id}')" class="p-1.5 text-slate-400 hover:text-rose-600" title="Excluir"><i class="fa-solid fa-trash text-xs"></i></button>
+              </div>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+              <span>${topicsCount} tópico${topicsCount !== 1 ? 's' : ''}</span>
+              <span class="font-semibold ${dLeft !== null && dLeft <= 10 ? 'text-rose-600' : 'text-slate-600'}">
+                ${dLeft !== null ? (dLeft >= 0 ? `${dLeft}d p/ prova` : 'Encerrada') : 'Sem data'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const sub = state.subjects.find(s => s.id === state.selectedSubjectId);
+      const subTopics = state.topics.filter(t => t.subjectId === sub.id);
+      const subMaterials = state.materials.filter(m => m.subjectId === sub.id);
+
+      document.getElementById('subject-detail-container').innerHTML = `
+        <!-- Header da Matéria -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full" style="background:${sub.color || '#2563EB'}"></span>
+              <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(sub.name)}</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Data da prova: <strong>${sub.examDate || 'Não definida'}</strong> • Peso/Prioridade: ${sub.weight || 1}</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="window.app.openIngestionModal('${sub.id}')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-arrow-up"></i> Ingerir PDF / Slide (IA)
+            </button>
+            <button onclick="window.app.openTopicModal('${sub.id}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Novo Tópico
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de Tópicos -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h4 class="font-bold text-slate-900 text-sm mb-3">Lista de Conteúdos / Tópicos (${subTopics.length})</h4>
+          ${subTopics.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Nenhum tópico cadastrado. Adicione manualmente ou ingira um PDF de aula.</p>` : `
+            <div class="space-y-2.5">
+              ${subTopics.map(t => {
+                const stColors = {
+                  'Não iniciado': 'bg-slate-100 text-slate-600',
+                  'Em estudo': 'bg-blue-50 text-blue-700',
+                  'Em revisão': 'bg-amber-50 text-amber-700',
+                  'Dominado': 'bg-emerald-50 text-emerald-700'
+                };
+                return `
+                  <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="font-bold text-sm text-slate-900">${escapeHtml(t.title)}</span>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${stColors[t.status] || stColors['Não iniciado']}">${escapeHtml(t.status)}</span>
+                        </div>
+                        ${t.notes ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(t.notes)}</p>` : ''}
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-bold text-slate-700">${t.mastery || 0}%</span>
+                        <button onclick="window.app.openTopicModal('${sub.id}', '${t.id}')" class="p-1.5 text-slate-400 hover:text-blue-600"><i class="fa-solid fa-pen text-xs"></i></button>
+                        <button onclick="window.app.deleteTopic('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- Materiais Ingeridos -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h4 class="font-bold text-slate-900 text-sm mb-3">Materiais & Slides Ingeridos (${subMaterials.length})</h4>
+          ${subMaterials.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Nenhum PDF ou slide ingerido ainda. Clique em "Ingerir PDF / Slide (IA)" acima.</p>` : `
+            <div class="space-y-3">
+              ${subMaterials.map(m => `
+                <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <i class="fa-solid fa-file-medical text-teal-600"></i>
+                      <span class="font-bold text-sm text-slate-900">${escapeHtml(m.title)}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button onclick="window.app.goToQuestionsWithMaterial('${sub.id}', '${m.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold transition">
+                        Gerar Questões
+                      </button>
+                      <button onclick="window.app.deleteMaterial('${m.id}')" class="p-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>
+                    </div>
+                  </div>
+                  ${m.summary ? `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100">
+                      <div class="p-2.5 rounded-lg bg-slate-50"><strong class="text-slate-800 block mb-0.5">Critérios Diagnósticos:</strong>${escapeHtml(m.summary.criterios || '')}</div>
+                      <div class="p-2.5 rounded-lg bg-slate-50"><strong class="text-slate-800 block mb-0.5">Condutas & Doses:</strong>${escapeHtml(m.summary.condutas || '')}</div>
+                      <div class="p-2.5 rounded-lg bg-rose-50/60"><strong class="text-rose-800 block mb-0.5">Red Flags / Alerta:</strong>${escapeHtml(m.summary.redFlags || '')}</div>
+                      <div class="p-2.5 rounded-lg bg-amber-50/60"><strong class="text-amber-800 block mb-0.5">Pontos Quentes de Prova:</strong>${escapeHtml(m.summary.pontosProva || '')}</div>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // Ingestão Modal & Processing
+    function openIngestionModal(subjectId) {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Ingestão Inteligente de Aula</h3>
+          <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Título da Aula / PDF</label>
+            <input id="ing-title" type="text" placeholder="Ex.: Aula 04 - Insuficiência Cardíaca" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Upload de PDF (texto extraído)</label>
+              <input id="ing-pdf" type="file" accept=".pdf" class="w-full text-xs text-slate-500 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Imagem de Slide/Fluxograma</label>
+              <input id="ing-img" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ou cole o texto / transcrição da aula</label>
+            <textarea id="ing-text" rows="4" placeholder="Cole aqui anotações, texto de slides ou resumo do professor..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div id="ing-result-area" class="hidden space-y-3 pt-3 border-t border-slate-200"></div>
+          <button id="btn-process-ing" onclick="window.app.processIngestion('${subjectId}')" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Processar Material com Gemini
+          </button>
+        </div>
+      `);
+    }
+
+    async function extractPdfText(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      const maxPages = Math.min(pdf.numPages, 15);
+      for (let i = 1; i <= maxPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += `\n--- Página ${i} ---\n` + content.items.map(it => it.str).join(' ');
+      }
+      return fullText.slice(0, 18000);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ data: reader.result.split(',')[1], mimeType: file.type });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processIngestion(subjectId) {
+      const title = document.getElementById('ing-title').value.trim() || 'Material de Aula';
+      const pdfFile = document.getElementById('ing-pdf').files[0];
+      const imgFile = document.getElementById('ing-img').files[0];
+      let textContent = document.getElementById('ing-text').value.trim();
+
+      if (!pdfFile && !imgFile && !textContent) {
+        showToast('Envie um PDF, uma imagem de slide ou cole um texto.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-process-ing');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Analisando material com IA...`;
+
+      try {
+        if (pdfFile) {
+          const pdfText = await extractPdfText(pdfFile);
+          textContent = (textContent + '\n' + pdfText).trim();
+        }
+        let inlineImage = null;
+        if (imgFile) {
+          inlineImage = await fileToBase64(imgFile);
+        }
+
+        const prompt = `Analise este material de aula médica ("${title}") e retorne ESTRITAMENTE um JSON válido com a seguinte estrutura:
+{
+  "summary": {
+    "criterios": "Resumo objetivo dos critérios diagnósticos",
+    "condutas": "Condutas terapêuticas e doses-chave",
+    "redFlags": "Sinais de alerta / Red Flags",
+    "pontosProva": "Pontos quentes que mais caem em prova"
+  },
+  "suggestedTopics": ["Subtópico 1", "Subtópico 2", "Subtópico 3"],
+  "flashcards": [
+    { "front": "Pergunta objetiva ou frase com {{c1::omissão cloze}}", "back": "Resposta direta baseada no material" }
+  ]
+}
+Gere 4 flashcards de alta retenção baseados estritamente no conteúdo fornecido.
+Conteúdo textual:
+${textContent.slice(0, 14000)}`;
+
+        const data = await callGemini({ prompt, expectJson: true, inlineImage });
+
+        // Save material to Firestore
+        const matId = await saveDoc('materials', {
+          subjectId,
+          title,
+          rawText: textContent.slice(0, 8000),
+          summary: data.summary || {},
+          createdAt: Date.now()
+        });
+
+        window._lastIngestion = { subjectId, matId, data };
+
+        const resEl = document.getElementById('ing-result-area');
+        resEl.classList.remove('hidden');
+        resEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">
+            <i class="fa-solid fa-circle-check mr-1"></i> Material salvo! Escolha o que deseja importar com 1 clique:
+          </div>
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-1.5">Subtópicos Sugeridos (${(data.suggestedTopics || []).length}):</p>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              ${(data.suggestedTopics || []).map(t => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-medium text-slate-700">${escapeHtml(t)}</span>`).join('')}
+            </div>
+            <button onclick="window.app.importIngestedTopics()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+              + Adicionar Subtópicos à Matéria
+            </button>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-1.5">Flashcards Gerados (${(data.flashcards || []).length}):</p>
+            <button onclick="window.app.importIngestedFlashcards()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
+              + Salvar ${(data.flashcards || []).length} Flashcards no Baralho FSRS
+            </button>
+          </div>
+        `;
+        showToast('Material processado com sucesso!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Processar Novamente`;
+      }
+    }
+
+    // ==================== 12. TAB 3: FLASHCARDS FSRS ====================
+    function renderFlashcardsTab() {
+      const filterEl = document.getElementById('fc-subject-filter');
+      const currentVal = filterEl.value || 'all';
+      filterEl.innerHTML = `<option value="all">Todas as Matérias</option>` +
+        state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      filterEl.value = currentVal;
+
+      const filtered = currentVal === 'all'
+        ? state.flashcards
+        : state.flashcards.filter(c => c.subjectId === currentVal);
+
+      const now = Date.now();
+      const due = filtered.filter(c => (c.dueDate || 0) <= now);
+      const newCards = filtered.filter(c => c.state === 'new' || !c.reps);
+
+      document.getElementById('fc-due-count').textContent = due.length;
+      document.getElementById('fc-new-count').textContent = newCards.length;
+      document.getElementById('fc-total-count').textContent = filtered.length;
+
+      // Update review queue
+      state.fcReview.queue = due;
+      if (state.fcReview.currentIndex >= due.length) {
+        state.fcReview.currentIndex = 0;
+        state.fcReview.revealed = false;
+      }
+
+      renderFlashcardStage();
+
+      // Deck list
+      const listEl = document.getElementById('fc-deck-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Nenhum flashcard neste filtro.</p>`;
+      } else {
+        listEl.innerHTML = filtered.map(c => {
+          const sub = state.subjects.find(s => s.id === c.subjectId);
+          const isDue = (c.dueDate || 0) <= now;
+          return `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.front)}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                  ${sub ? escapeHtml(sub.name) : 'Geral'} • ${isDue ? '<span class="text-blue-600 font-semibold">Vence hoje</span>' : `Próx: ${new Date(c.dueDate).toLocaleDateString('pt-BR')}`}
+                </p>
+              </div>
+              <button onclick="window.app.deleteFlashcard('${c.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 shrink-0"><i class="fa-solid fa-trash text-xs"></i></button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function formatCloze(text, revealed) {
+      const safe = escapeHtml(text);
+      return safe.replace(/\{\{c\d+::(.*?)\}\}/g, (_, inner) => {
+        return revealed
+          ? `<span class="cloze-revealed">${inner}</span>`
+          : `<span class="cloze-blank">[ ... ]</span>`;
+      });
+    }
+
+    function renderFlashcardStage() {
+      const stage = document.getElementById('fc-review-stage');
+      const queue = state.fcReview.queue;
+      if (queue.length === 0) {
+        stage.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+              <i class="fa-solid fa-check-double"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Revisão Concluída!</h3>
+            <p class="text-sm text-slate-500 mt-1">Você zerou todos os flashcards programados para hoje neste filtro.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const card = queue[state.fcReview.currentIndex];
+      const sub = state.subjects.find(s => s.id === card.subjectId);
+      const revealed = state.fcReview.revealed;
+
+      // Preview FSRS intervals for buttons 1..4
+      const prev1 = FSRS.formatInterval(FSRS.calculateNext(card, 1).intervalDays);
+      const prev2 = FSRS.formatInterval(FSRS.calculateNext(card, 2).intervalDays);
+      const prev3 = FSRS.formatInterval(FSRS.calculateNext(card, 3).intervalDays);
+      const prev4 = FSRS.formatInterval(FSRS.calculateNext(card, 4).intervalDays);
+
+      stage.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">${sub ? escapeHtml(sub.name) : 'Geral'}</span>
+            <span>Card ${state.fcReview.currentIndex + 1} de ${queue.length}</span>
+          </div>
+
+          <div class="p-6 sm:p-8 min-h-[220px] flex flex-col justify-center">
+            <p class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed text-center">
+              ${formatCloze(card.front, revealed)}
+            </p>
+            ${revealed ? `
+              <div class="mt-6 pt-6 border-t border-slate-100 fade-in">
+                <p class="text-xs font-bold uppercase tracking-wider text-teal-600 text-center mb-2">Resposta</p>
+                <p class="text-sm sm:text-base font-medium text-slate-700 leading-relaxed text-center">
+                  ${formatCloze(card.back, true)}
+                </p>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="p-4 bg-slate-50 border-t border-slate-100">
+            ${!revealed ? `
+              <button onclick="window.app.revealFlashcard()" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition shadow-sm">
+                Mostrar Resposta <span class="hidden sm:inline text-slate-400 font-normal ml-1">(Espaço)</span>
+              </button>
+            ` : `
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="window.app.rateFlashcard(1)" class="py-3 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition flex flex-col items-center">
+                  <span class="text-xs font-extrabold">1 • Errei</span>
+                  <span class="text-[11px] font-medium mt-0.5">${prev1}</span>
+                </button>
+                <button onclick="window.app.rateFlashcard(2)" class="py-3 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition flex flex-col items-center">
+                  <span class="text-xs font-extrabold">2 • Difícil</span>
+                  <span class="text-[11px] font-medium mt-0.5">${prev2}</span>
+                </button>
+                <button onclick="window.app.rateFlashcard(3)" class="py-3 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition flex flex-col items-center">
+                  <span class="text-xs font-extrabold">3 • Bom</span>
+                  <span class="text-[11px] font-medium mt-0.5">${prev3}</span>
+                </button>
+                <button onclick="window.app.rateFlashcard(4)" class="py-3 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition flex flex-col items-center">
+                  <span class="text-xs font-extrabold">4 • Fácil</span>
+                  <span class="text-[11px] font-medium mt-0.5">${prev4}</span>
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    async function rateFlashcard(rating) {
+      const card = state.fcReview.queue[state.fcReview.currentIndex];
+      if (!card) return;
+      const next = FSRS.calculateNext(card, rating);
+      state.fcReview.revealed = false;
+      await saveDoc('flashcards', {
+        stability: next.stability,
+        difficulty: next.difficulty,
+        reps: next.reps,
+        lapses: next.lapses,
+        state: next.state,
+        dueDate: next.dueDate,
+        lastReviewed: next.lastReviewed
+      }, card.id);
+      showToast(`Próxima revisão em ${FSRS.formatInterval(next.intervalDays)}`, 'info');
+    }
+
+    // ==================== 13. TAB 4: QUESTÕES IA ====================
+    function renderQuestionsTab() {
+      const subEl = document.getElementById('q-subject');
+      const prevSub = subEl.value;
+      subEl.innerHTML = state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      if (prevSub && state.subjects.find(s => s.id === prevSub)) subEl.value = prevSub;
+      updateQuestionTopicsAndMaterials();
+
+      // Render history
+      const histEl = document.getElementById('q-history-list');
+      const recent = [...state.attempts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 6);
+      if (recent.length === 0) {
+        histEl.innerHTML = `<p class="text-xs text-slate-400">Nenhuma questão respondida ainda.</p>`;
+      } else {
+        histEl.innerHTML = recent.map(a => {
+          const sub = state.subjects.find(s => s.id === a.subjectId);
+          return `
+            <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-semibold text-slate-700">${sub ? escapeHtml(sub.name) : 'Geral'}</span>
+              <span class="px-2 py-0.5 rounded-full font-bold ${a.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${a.isCorrect ? 'Acerto' : 'Erro'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateQuestionTopicsAndMaterials() {
+      const subId = document.getElementById('q-subject').value;
+      const topics = state.topics.filter(t => t.subjectId === subId);
+      const mats = state.materials.filter(m => m.subjectId === subId);
+
+      document.getElementById('q-topic').innerHTML = `<option value="">Todos os tópicos da matéria</option>` +
+        topics.map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');
+      document.getElementById('q-material').innerHTML = `<option value="">Conhecimento geral / Diretrizes</option>` +
+        mats.map(m => `<option value="${m.id}">PDF/Slide: ${escapeHtml(m.title)}</option>`).join('');
+    }
+
+    async function generateQuestions() {
+      const subId = document.getElementById('q-subject').value;
+      const topicId = document.getElementById('q-topic').value;
+      const matId = document.getElementById('q-material').value;
+      const count = document.getElementById('q-count').value;
+      const style = document.getElementById('q-style').value;
+      const difficulty = document.getElementById('q-difficulty').value;
+
+      const sub = state.subjects.find(s => s.id === subId);
+      const topic = state.topics.find(t => t.id === topicId);
+      const mat = state.materials.find(m => m.id === matId);
+
+      if (!sub) {
+        showToast('Cadastre uma matéria primeiro.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-generate-questions');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Gerando ${count} questões clínicas...`;
+
+      try {
+        const prompt = `Crie exatamente ${count} questões médicas de múltipla escolha (A a E) em português do Brasil.
+Matéria: ${sub.name}
+${topic ? `Tópico: ${topic.title}` : ''}
+Estilo: ${style}
+Nível: ${difficulty}
+${mat ? `BASEIE-SE ESTRITAMENTE NESTE MATERIAL DE AULA:\n${mat.rawText || JSON.stringify(mat.summary)}` : ''}
+
+Retorne ESTRITAMENTE um JSON válido com o formato:
+{
+  "questions": [
+    {
+      "vignette": "Vinheta clínica completa e bem elaborada",
+      "options": { "A": "...", "B": "...", "C": "...", "D": "...", "E": "..." },
+      "correct": "A",
+      "explanations": {
+        "A": "Por que A está correta/incorreta",
+        "B": "Por que B está correta/incorreta",
+        "C": "Por que C está correta/incorreta",
+        "D": "Por que D está correta/incorreta",
+        "E": "Por que E está correta/incorreta"
+      }
+    }
+  ]
+}`;
+
+        const data = await callGemini({ prompt, expectJson: true });
+        if (!data.questions || !data.questions.length) throw new Error('Nenhuma questão retornada.');
+
+        // Start Runner
+        clearInterval(state.qRunner.timerInterval);
+        state.qRunner = {
+          active: true,
+          subjectId: subId,
+          topicId: topicId || null,
+          questions: data.questions,
+          currentIndex: 0,
+          answers: {},
+          eliminated: {},
+          submitted: {},
+          timerSeconds: 0,
+          timerInterval: setInterval(() => {
+            state.qRunner.timerSeconds++;
+            const el = document.getElementById('q-timer-display');
+            if (el) {
+              const m = String(Math.floor(state.qRunner.timerSeconds / 60)).padStart(2, '0');
+              const s = String(state.qRunner.timerSeconds % 60).padStart(2, '0');
+              el.textContent = `${m}:${s}`;
+            }
+          }, 1000)
+        };
+
+        document.getElementById('q-config-panel').classList.add('hidden');
+        document.getElementById('q-history-panel').classList.add('hidden');
+        document.getElementById('q-runner-panel').classList.remove('hidden');
+        document.getElementById('btn-back-q-config').classList.remove('hidden');
+        renderQuestionRunner();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Simulado com IA`;
+      }
+    }
+
+    function renderQuestionRunner() {
+      const r = state.qRunner;
+      const q = r.questions[r.currentIndex];
+      const idx = r.currentIndex;
+      const chosen = r.answers[idx];
+      const isSub = r.submitted[idx];
+      const elimSet = r.eliminated[idx] || new Set();
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      const m = String(Math.floor(r.timerSeconds / 60)).padStart(2, '0');
+      const s = String(r.timerSeconds % 60).padStart(2, '0');
+
+      document.getElementById('q-runner-panel').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold">Questão ${idx + 1} / ${r.questions.length}</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
+              <i class="fa-regular fa-clock"></i> <span id="q-timer-display">${m}:${s}</span>
+            </div>
+          </div>
+
+          <p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(q.vignette)}</p>
+
+          <div class="space-y-2.5">
+            ${letters.map(L => {
+              const isElim = elimSet.has(L);
+              const isSelected = chosen === L;
+              let boxClass = 'border-slate-200 bg-white hover:border-blue-300';
+              if (isSub) {
+                if (L === q.correct) boxClass = 'border-emerald-500 bg-emerald-50/70';
+                else if (isSelected && L !== q.correct) boxClass = 'border-rose-500 bg-rose-50/70';
+              } else if (isSelected) {
+                boxClass = 'border-blue-600 bg-blue-50/60 ring-1 ring-blue-600';
+              }
+              return `
+                <div class="flex items-stretch gap-2">
+                  <button ${isSub ? 'disabled' : ''} onclick="window.app.selectOption('${L}')" class="flex-1 text-left p-3.5 rounded-xl border transition flex items-start gap-3 ${boxClass} ${isElim ? 'option-eliminated' : ''}">
+                    <span class="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center text-xs font-extrabold ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">${L}</span>
+                    <span class="text-xs sm:text-sm font-medium text-slate-800">${escapeHtml(q.options[L] || '')}</span>
+                  </button>
+                  ${!isSub ? `
+                    <button onclick="window.app.toggleEliminateOption('${L}')" class="px-3 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition" title="Riscar alternativa">
+                      <i class="fa-solid fa-scissors text-xs"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <div class="flex gap-2">
+              <button ${idx === 0 ? 'disabled' : ''} onclick="window.app.navQuestion(-1)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 disabled:opacity-40">Anterior</button>
+              <button ${idx === r.questions.length - 1 ? 'disabled' : ''} onclick="window.app.navQuestion(1)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 disabled:opacity-40">Próxima</button>
+            </div>
+            <div class="flex gap-2">
+              ${!isSub ? `
+                <button onclick="window.app.submitQuestion()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+                  Responder Questão
+                </button>
+              ` : `
+                <button onclick="window.app.sendQuestionToErrorBook(${idx})" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-triangle-exclamation"></i> Registrar no Caderno de Erros
+                </button>
+              `}
+            </div>
+          </div>
+
+          ${isSub ? `
+            <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 fade-in">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Comentário Alternativa por Alternativa (Gabarito: ${q.correct})</h4>
+              ${letters.map(L => `
+                <p class="text-xs leading-relaxed ${L === q.correct ? 'text-emerald-800 font-semibold' : 'text-slate-600'}">
+                  <strong>${L})</strong> ${escapeHtml(q.explanations?.[L] || '')}
+                </p>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function submitQuestion() {
+      const r = state.qRunner;
+      const idx = r.currentIndex;
+      const chosen = r.answers[idx];
+      if (!chosen) {
+        showToast('Selecione uma alternativa primeiro.', 'warning');
+        return;
+      }
+      r.submitted[idx] = true;
+      const q = r.questions[idx];
+      const isCorrect = chosen === q.correct;
+
+      await saveDoc('attempts', {
+        subjectId: r.subjectId,
+        topicId: r.topicId,
+        isCorrect,
+        createdAt: Date.now()
+      });
+
+      renderQuestionRunner();
+      if (isCorrect) showToast('Resposta correta! Excelente raciocínio.', 'success');
+      else showToast(`Incorreta. Gabarito: ${q.correct}. Considere registrar no Caderno de Erros.`, 'error');
+    }
+
+    // ==================== 14. TAB 5: CADERNO DE ERROS ====================
+    function renderErrorsTab() {
+      const subFilter = document.getElementById('err-filter-subject');
+      const prevSub = subFilter.value || 'all';
+      subFilter.innerHTML = `<option value="all">Todas as Matérias</option>` +
+        state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      subFilter.value = prevSub;
+
+      const taxVal = document.getElementById('err-filter-taxonomy').value;
+      const stVal = document.getElementById('err-filter-status').value;
+
+      const list = state.errors.filter(e => {
+        if (prevSub !== 'all' && e.subjectId !== prevSub) return false;
+        if (taxVal !== 'all' && e.taxonomy !== taxVal) return false;
+        if (stVal === 'pending' && e.resolved) return false;
+        if (stVal === 'resolved' && !e.resolved) return false;
+        return true;
+      }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const container = document.getElementById('errors-list-container');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">Nenhum erro encontrado com os filtros atuais.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(e => {
+        const sub = state.subjects.find(s => s.id === e.subjectId);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${sub ? escapeHtml(sub.name) : 'Geral'}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold border border-rose-100">${escapeHtml(e.taxonomy)}</span>
+                ${e.resolved ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">Dominado</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="window.app.toggleErrorResolved('${e.id}', ${!e.resolved})" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition">
+                  ${e.resolved ? 'Reabrir' : 'Marcar Dominado'}
+                </button>
+                <button onclick="window.app.deleteError('${e.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>
+              </div>
+            </div>
+
+            <p class="text-sm text-slate-800 font-medium">${escapeHtml(e.questionSummary)}</p>
+
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/70">
+              <p class="text-[11px] font-extrabold uppercase text-amber-800 mb-0.5"><i class="fa-solid fa-key mr-1"></i> Regra de Ouro / Takeaway</p>
+              <p class="text-xs font-semibold text-amber-950">${escapeHtml(e.takeaway)}</p>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+              <button id="btn-microcard-${e.id}" onclick="window.app.generateMicroCard('${e.id}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-teal-600 hover:opacity-95 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Micro-Card Cirúrgico com IA
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function generateMicroCard(errorId) {
+      const errItem = state.errors.find(e => e.id === errorId);
+      if (!errItem) return;
+      const btn = document.getElementById(`btn-microcard-${errorId}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Criando micro-card...`;
+      }
+      try {
+        const prompt = `Crie UM flashcard cirúrgico de altíssima retenção para corrigir exatamente este erro médico:
+Resumo do erro: ${errItem.questionSummary}
+Taxonomia da falha: ${errItem.taxonomy}
+Regra de ouro: ${errItem.takeaway}
+
+Retorne ESTRITAMENTE JSON válido:
+{
+  "front": "Pergunta direta ou frase com {{c1::omissão cloze}} focada no ponto exato de confusão",
+  "back": "Resposta curta e cristalina"
+}`;
+        const card = await callGemini({ prompt, expectJson: true });
+        await saveDoc('flashcards', {
+          subjectId: errItem.subjectId || (state.subjects[0]?.id || ''),
+          topicId: errItem.topicId || null,
+          front: card.front,
+          back: card.back,
+          stability: 0, difficulty: 5.5, reps: 0, lapses: 0, state: 'new',
+          dueDate: Date.now(), lastReviewed: null
+        });
+        showToast('Micro-card cirúrgico salvo direto na sua fila FSRS!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Micro-Card Cirúrgico com IA`;
+        }
+      }
+    }
+
+    // ==================== 15. TAB 6: CASOS CLÍNICOS & OSCE ====================
+    function renderCasesTab() {
+      const opts = state.subjects.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('') || `<option value="Clínica Médica">Clínica Médica</option>`;
+      document.getElementById('prog-subject').innerHTML = opts;
+      document.getElementById('osce-subject').innerHTML = opts;
+    }
+
+    function switchCaseMode(mode) {
+      const isProg = mode === 'progressive';
+      document.getElementById('case-mode-progressive').classList.toggle('hidden', !isProg);
+      document.getElementById('case-mode-osce').classList.toggle('hidden', isProg);
+      document.getElementById('mode-btn-case').className = `px-4 py-2 rounded-lg text-xs font-bold transition ${isProg ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+      document.getElementById('mode-btn-osce').className = `px-4 py-2 rounded-lg text-xs font-bold transition ${!isProg ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+    }
+
+    async function startProgressiveCase() {
+      const subjectName = document.getElementById('prog-subject').value;
+      const theme = document.getElementById('prog-theme').value.trim();
+      const btn = document.getElementById('btn-start-prog');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Preparando paciente...`;
+
+      try {
+        const prompt = `Crie um caso clínico realista para atendimento médico na área de ${subjectName}${theme ? ` com foco em ${theme}` : ''}.
+Apresente APENAS a identificação do paciente, queixa principal e sinais vitais iniciais na triagem (2 a 3 linhas), sem revelar o diagnóstico. Fale como o preceptor apresentando o paciente na porta do consultório.`;
+        const intro = await callGemini({ prompt });
+
+        state.progCase = {
+          active: true,
+          subjectName,
+          step: 0,
+          steps: ['1. Anamnese', '2. Exame Físico', '3. Hipóteses', '4. Exames', '5. Conduta'],
+          history: [{ role: 'model', text: intro }],
+          caseContext: intro
+        };
+
+        document.getElementById('prog-active-area').classList.remove('hidden');
+        document.getElementById('prog-report-area').classList.add('hidden');
+        renderProgressiveUI();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-play mr-1.5"></i> Iniciar Atendimento`;
+      }
+    }
+
+    function renderProgressiveUI() {
+      const pc = state.progCase;
+      document.getElementById('prog-stepper').innerHTML = pc.steps.map((st, i) => `
+        <div class="flex items-center gap-2 ${i === pc.step ? 'text-blue-700 font-extrabold' : i < pc.step ? 'text-teal-600 font-semibold' : 'text-slate-400 font-medium'} text-xs">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] ${i === pc.step ? 'bg-blue-600 text-white' : i < pc.step ? 'bg-teal-100 text-teal-700' : 'bg-slate-100'}">${i + 1}</span>
+          <span>${st.split('. ')[1]}</span>
+        </div>
+      `).join('<div class="h-px flex-1 bg-slate-200"></div>');
+
+      const hints = [
+        'Etapa 1: Faça perguntas de anamnese ao paciente.',
+        'Etapa 2: Solicite manobras e achados do exame físico.',
+        'Etapa 3: Liste suas principais hipóteses diagnósticas.',
+        'Etapa 4: Solicite exames complementares pertinentes.',
+        'Etapa 5: Defina sua conduta terapêutica e finalize.'
+      ];
+      document.getElementById('prog-step-hint').textContent = hints[pc.step] || '';
+      document.getElementById('btn-next-prog-step').innerHTML = pc.step < 4
+        ? `Avançar Etapa <i class="fa-solid fa-arrow-right ml-1"></i>`
+        : `Finalizar e Avaliar <i class="fa-solid fa-flag-checkered ml-1"></i>`;
+
+      const log = document.getElementById('prog-chat-log');
+      log.innerHTML = pc.history.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+            m.role === 'user' ? 'bg-blue-600 text-white rounded-br-sm' : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+          }">${escapeHtml(m.text).replace(/\n/g, '<br>')}</div>
+        </div>
+      `).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function sendProgressiveMessage() {
+      const input = document.getElementById('prog-user-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      state.progCase.history.push({ role: 'user', text });
+      renderProgressiveUI();
+
+      const btn = document.getElementById('btn-send-prog');
+      btn.disabled = true;
+      try {
+        const transcript = state.progCase.history.map(h => `${h.role === 'user' ? 'Estudante' : 'Paciente/Preceptor'}: ${h.text}`).join('\n');
+        const prompt = `Você está conduzindo um caso clínico progressivo de ${state.progCase.subjectName}.
+Etapa atual: ${state.progCase.steps[state.progCase.step]}.
+Responda de forma realista e concisa como o paciente (na anamnese) ou como preceptor (fornecendo achados de exame físico, resultados de exames ou feedback rápido). Não entregue o diagnóstico de graça antes da etapa final.
+Histórico:
+${transcript}`;
+        const reply = await callGemini({ prompt });
+        state.progCase.history.push({ role: 'model', text: reply });
+        renderProgressiveUI();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function advanceProgressiveStep() {
+      if (state.progCase.step < 4) {
+        state.progCase.step++;
+        renderProgressiveUI();
+      } else {
+        // Generate final report
+        const repEl = document.getElementById('prog-report-area');
+        repEl.classList.remove('hidden');
+        repEl.innerHTML = `<div class="text-center py-6 text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Gerando relatório clínico de desempenho...</div>`;
+        try {
+          const transcript = state.progCase.history.map(h => `${h.role === 'user' ? 'Estudante' : 'Paciente/Preceptor'}: ${h.text}`).join('\n');
+          const prompt = `Avalie o atendimento clínico do estudante neste caso. Retorne ESTRITAMENTE JSON:
+{
+  "nota": 85,
+  "diagnosticoFinal": "Diagnóstico correto do caso",
+  "acertos": ["Ponto positivo 1", "Ponto positivo 2"],
+  "melhorias": ["Ponto de melhoria 1", "Ponto de melhoria 2"]
+}
+Transcrição:\n${transcript}`;
+          const rep = await callGemini({ prompt, expectJson: true });
+          repEl.innerHTML = `
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h4 class="font-extrabold text-slate-900 text-base">Relatório de Desempenho Clínico</h4>
+                <p class="text-xs text-slate-500">Diagnóstico: <strong>${escapeHtml(rep.diagnosticoFinal)}</strong></p>
+              </div>
+              <span class="px-4 py-2 rounded-xl bg-blue-600 text-white font-extrabold text-lg">${rep.nota}/100</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                <p class="font-bold text-emerald-800 mb-2">Acertos Clínicos</p>
+                <ul class="list-disc pl-4 space-y-1 text-emerald-900">${(rep.acertos || []).map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
+              </div>
+              <div class="p-4 rounded-xl bg-rose-50 border border-rose-100">
+                <p class="font-bold text-rose-800 mb-2">Pontos de Melhoria</p>
+                <ul class="list-disc pl-4 space-y-1 text-rose-900">${(rep.melhorias || []).map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul>
+              </div>
+            </div>
+          `;
+        } catch (err) {
+          repEl.innerHTML = `<p class="text-xs text-rose-600">${escapeHtml(err.message)}</p>`;
+        }
+      }
+    }
+
+    // OSCE Mode
+    async function startOsceStation() {
+      const subjectName = document.getElementById('osce-subject').value;
+      const duration = Number(document.getElementById('osce-duration').value) || 600;
+      const btn = document.getElementById('btn-start-osce');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Gerando estação...`;
+
+      try {
+        const prompt = `Crie uma estação prática OSCE de Medicina na área de ${subjectName}. Retorne ESTRITAMENTE JSON:
+{
+  "titulo": "Título da estação",
+  "cenarioPorta": "Texto lido na porta antes de entrar na sala",
+  "tarefas": ["Tarefa 1", "Tarefa 2", "Tarefa 3"],
+  "checklist": [
+    { "categoria": "Acolhimento", "item": "Apresenta-se, higieniza as mãos e confirma identificação", "peso": 10 },
+    { "categoria": "Anamnese Direcionada", "item": "...", "peso": 20 },
+    { "categoria": "Exame Físico", "item": "...", "peso": 20 },
+    { "categoria": "Diagnóstico", "item": "...", "peso": 20 },
+    { "categoria": "Conduta e Orientações", "item": "...", "peso": 30 }
+  ]
+}`;
+        const station = await callGemini({ prompt, expectJson: true });
+        clearInterval(state.osce.timerInterval);
+        state.osce = {
+          active: true,
+          station,
+          timeLeft: duration,
+          timerInterval: setInterval(() => {
+            if (state.osce.timeLeft > 0) {
+              state.osce.timeLeft--;
+              const el = document.getElementById('osce-timer');
+              if (el) {
+                const m = String(Math.floor(state.osce.timeLeft / 60)).padStart(2, '0');
+                const s = String(state.osce.timeLeft % 60).padStart(2, '0');
+                el.textContent = `${m}:${s}`;
+              }
+            }
+          }, 1000)
+        };
+
+        const area = document.getElementById('osce-active-area');
+        area.classList.remove('hidden');
+        const m = String(Math.floor(duration / 60)).padStart(2, '0');
+        area.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h4 class="font-extrabold text-slate-900 text-base">${escapeHtml(station.titulo)}</h4>
+              <span class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 font-extrabold text-sm border border-rose-200">
+                <i class="fa-solid fa-stopwatch mr-1"></i> <span id="osce-timer">${m}:00</span>
+              </span>
+            </div>
+            <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-100 text-xs sm:text-sm text-slate-800">
+              <strong class="block text-blue-800 mb-1">Cenário na Porta:</strong>
+              ${escapeHtml(station.cenarioPorta)}
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-700 mb-1.5">Tarefas do Candidato:</p>
+              <ul class="list-disc pl-5 text-xs text-slate-600 space-y-1">
+                ${(station.tarefas || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Sua Simulação (escreva o que você faria/falaria na estação):</label>
+              <textarea id="osce-response" rows="5" placeholder="Descreva acolhimento, perguntas-chave, exame físico, hipótese e conduta..." class="w-full p-3.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+            </div>
+            <button id="btn-eval-osce" onclick="window.app.evaluateOsce()" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition">
+              Encerrar Estação e Corrigir Checklist OSCE
+            </button>
+            <div id="osce-result" class="hidden pt-4 border-t border-slate-200 space-y-3"></div>
+          </div>
+        `;
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-stopwatch mr-1.5"></i> Gerar Estação OSCE`;
+      }
+    }
+
+    async function evaluateOsce() {
+      const responseText = document.getElementById('osce-response').value.trim();
+      if (!responseText) {
+        showToast('Escreva sua conduta na estação antes de corrigir.', 'warning');
+        return;
+      }
+      clearInterval(state.osce.timerInterval);
+      const btn = document.getElementById('btn-eval-osce');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Corrigindo checklist...`;
+
+      try {
+        const prompt = `Avalie a resposta do candidato contra este checklist OSCE. Retorne ESTRITAMENTE JSON:
+{
+  "percentual": 80,
+  "itens": [
+    { "categoria": "...", "item": "...", "cumprido": true, "comentario": "..." }
+  ],
+  "itensCriticosPerdidos": ["..."]
+}
+Checklist oficial: ${JSON.stringify(state.osce.station.checklist)}
+Resposta do candidato: ${responseText}`;
+
+        const res = await callGemini({ prompt, expectJson: true });
+        const el = document.getElementById('osce-result');
+        el.classList.remove('hidden');
+        el.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h5 class="font-extrabold text-slate-900">Resultado do Checklist OSCE</h5>
+            <span class="px-3.5 py-1.5 rounded-xl bg-teal-600 text-white font-extrabold text-sm">${res.percentual}%</span>
+          </div>
+          <div class="space-y-2">
+            ${(res.itens || []).map(it => `
+              <div class="p-3 rounded-xl border ${it.cumprido ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'} text-xs">
+                <div class="flex items-center justify-between font-bold">
+                  <span>${escapeHtml(it.categoria)}: ${escapeHtml(it.item)}</span>
+                  <span class="${it.cumprido ? 'text-emerald-700' : 'text-rose-700'}">${it.cumprido ? '✓ Cumprido' : '✗ Perdido'}</span>
+                </div>
+                <p class="text-slate-600 mt-1">${escapeHtml(it.comentario || '')}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `Reavaliar Checklist`;
+      }
+    }
+
+    // ==================== 16. NOTIFICATIONS & MODALS ====================
+    // ==================== 15B. TAB 7: POMODORO ENGINE ====================
+    function renderPomodoroTab() {
+      const subEl = document.getElementById('pomo-subject');
+      if (subEl) {
+        const prev = subEl.value;
+        subEl.innerHTML = `<option value="">Estudo Geral</option>` +
+          state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+        if (prev) subEl.value = prev;
+      }
+
+      const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+      const todayList = state.pomodoros
+        .filter(p => (p.completedAt || 0) >= startOfToday.getTime())
+        .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+
+      const totalMins = todayList.reduce((acc, p) => acc + (Number(p.durationMin) || 0), 0);
+      const countEl = document.getElementById('pomo-today-count');
+      const minsEl = document.getElementById('pomo-today-mins');
+      if (countEl) countEl.textContent = todayList.length;
+      if (minsEl) minsEl.textContent = `${totalMins} min`;
+
+      const histEl = document.getElementById('pomo-history-list');
+      if (histEl) {
+        if (todayList.length === 0) {
+          histEl.innerHTML = `<p class="text-xs text-slate-400">Nenhuma sessão concluída hoje.</p>`;
+        } else {
+          histEl.innerHTML = todayList.map(p => {
+            const sub = state.subjects.find(s => s.id === p.subjectId);
+            const timeStr = new Date(p.completedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-800 truncate">${sub ? escapeHtml(sub.name) : 'Estudo Geral'}</p>
+                  ${p.goal ? `<p class="text-[11px] text-slate-500 truncate">${escapeHtml(p.goal)}</p>` : ''}
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-bold">${p.durationMin} min</span>
+                  <p class="text-[10px] text-slate-400 mt-0.5">${timeStr}</p>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+      updatePomoUI();
+    }
+
+    function playPomoChime() {
+      if (state.pomo.muted) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.45);
+        });
+      } catch (e) {}
+    }
+
+    function updatePomoUI() {
+      const p = state.pomo;
+      const m = String(Math.floor(p.timeLeft / 60)).padStart(2, '0');
+      const s = String(p.timeLeft % 60).padStart(2, '0');
+      const timeText = `${m}:${s}`;
+
+      const timeEl = document.getElementById('pomo-time-display');
+      const miniTimeEl = document.getElementById('pomo-mini-time');
+      if (timeEl) timeEl.textContent = timeText;
+      if (miniTimeEl) miniTimeEl.textContent = timeText;
+
+      const phaseNames = { focus: 'Foco', short: 'Pausa Curta', long: 'Pausa Longa' };
+      const phaseColors = { focus: '#2563EB', short: '#0D9488', long: '#7C3AED' };
+      const badgeEl = document.getElementById('pomo-phase-badge');
+      if (badgeEl) badgeEl.textContent = phaseNames[p.phase];
+
+      const cycleEl = document.getElementById('pomo-cycle-display');
+      if (cycleEl) cycleEl.textContent = `Ciclo ${p.cycle} de ${p.cyclesBeforeLong}`;
+
+      const ring = document.getElementById('pomo-ring');
+      if (ring) {
+        const circumference = 2 * Math.PI * 98;
+        const progress = p.totalSeconds > 0 ? (1 - p.timeLeft / p.totalSeconds) : 0;
+        ring.style.strokeDashoffset = (circumference * progress).toFixed(2);
+        ring.style.stroke = phaseColors[p.phase];
+      }
+
+      const playBtn = document.getElementById('btn-pomo-play');
+      if (playBtn) {
+        playBtn.innerHTML = p.running
+          ? `<i class="fa-solid fa-pause"></i> <span>Pausar</span>`
+          : `<i class="fa-solid fa-play"></i> <span>${p.timeLeft < p.totalSeconds ? 'Retomar' : 'Iniciar'}</span>`;
+      }
+
+      const miniPlay = document.getElementById('pomo-mini-play');
+      if (miniPlay) {
+        miniPlay.innerHTML = p.running ? `<i class="fa-solid fa-pause"></i>` : `<i class="fa-solid fa-play"></i>`;
+      }
+
+      const badgeDesk = document.getElementById('badge-pomo-desktop');
+      if (badgeDesk) badgeDesk.classList.toggle('hidden', !p.running);
+
+      // Show floating widget when running or paused mid-session outside the Pomodoro tab
+      const widget = document.getElementById('pomo-floating-widget');
+      if (widget) {
+        const shouldShow = (p.running || p.timeLeft < p.totalSeconds) && state.activeTab !== 'pomodoro';
+        widget.classList.toggle('hidden', !shouldShow);
+      }
+    }
+
+    function setPomoPreset(preset) {
+      const p = state.pomo;
+      clearInterval(p.interval);
+      p.running = false;
+      p.preset = preset;
+      p.phase = 'focus';
+      p.cycle = 1;
+
+      if (preset === 'classic') { p.focusMin = 25; p.shortMin = 5; p.longMin = 15; p.cyclesBeforeLong = 4; }
+      else if (preset === 'clinical') { p.focusMin = 50; p.shortMin = 10; p.longMin = 20; p.cyclesBeforeLong = 3; }
+
+      document.getElementById('pomo-custom-panel').classList.toggle('hidden', preset !== 'custom');
+      ['classic', 'clinical', 'custom'].forEach(k => {
+        const btn = document.getElementById(`pomo-preset-${k}`);
+        if (btn) {
+          btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+            k === preset ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300'
+          }`;
+        }
+      });
+
+      p.totalSeconds = p.focusMin * 60;
+      p.timeLeft = p.totalSeconds;
+      updatePomoUI();
+    }
+
+    function applyCustomPomo() {
+      const p = state.pomo;
+      p.focusMin = Math.max(1, Number(document.getElementById('pomo-in-focus').value) || 25);
+      p.shortMin = Math.max(1, Number(document.getElementById('pomo-in-short').value) || 5);
+      p.longMin = Math.max(1, Number(document.getElementById('pomo-in-long').value) || 15);
+      p.cyclesBeforeLong = Math.max(1, Number(document.getElementById('pomo-in-cycles').value) || 4);
+      if (!p.running && p.phase === 'focus') {
+        p.totalSeconds = p.focusMin * 60;
+        p.timeLeft = p.totalSeconds;
+        updatePomoUI();
+      }
+    }
+
+    function togglePomo() {
+      const p = state.pomo;
+      if (p.running) {
+        clearInterval(p.interval);
+        p.running = false;
+      } else {
+        p.running = true;
+        p.interval = setInterval(() => {
+          if (p.timeLeft > 0) {
+            p.timeLeft--;
+            updatePomoUI();
+          } else {
+            completePomoCycle();
+          }
+        }, 1000);
+      }
+      updatePomoUI();
+    }
+
+    function resetPomo() {
+      const p = state.pomo;
+      clearInterval(p.interval);
+      p.running = false;
+      const mins = p.phase === 'focus' ? p.focusMin : p.phase === 'short' ? p.shortMin : p.longMin;
+      p.totalSeconds = mins * 60;
+      p.timeLeft = p.totalSeconds;
+      updatePomoUI();
+    }
+
+    async function completePomoCycle(skipped = false) {
+      const p = state.pomo;
+      clearInterval(p.interval);
+      p.running = false;
+      if (!skipped) playPomoChime();
+
+      if (p.phase === 'focus') {
+        if (!skipped) {
+          const subjectId = document.getElementById('pomo-subject')?.value || '';
+          const goal = document.getElementById('pomo-goal')?.value?.trim() || '';
+          await saveDoc('pomodoros', {
+            subjectId,
+            goal,
+            durationMin: p.focusMin,
+            completedAt: Date.now()
+          });
+          showToast(`Bloco de ${p.focusMin} min concluído e salvo!`, 'success');
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('MedFlow Pomodoro', { body: `Foco de ${p.focusMin} min concluído! Hora da pausa.` });
+          }
+        }
+        if (p.cycle >= p.cyclesBeforeLong) {
+          p.phase = 'long';
+          p.totalSeconds = p.longMin * 60;
+        } else {
+          p.phase = 'short';
+          p.totalSeconds = p.shortMin * 60;
+        }
+      } else {
+        if (p.phase === 'long') p.cycle = 1;
+        else p.cycle++;
+        p.phase = 'focus';
+        p.totalSeconds = p.focusMin * 60;
+        if (!skipped) showToast('Pausa encerrada! Pronto para o próximo bloco de foco.', 'info');
+      }
+
+      p.timeLeft = p.totalSeconds;
+      updatePomoUI();
+    }
+
+    function skipPomoPhase() {
+      completePomoCycle(true);
+    }
+
+    function togglePomoMute() {
+      state.pomo.muted = !state.pomo.muted;
+      const btn = document.getElementById('btn-pomo-mute');
+      if (btn) {
+        btn.innerHTML = state.pomo.muted
+          ? `<i class="fa-solid fa-volume-xmark text-slate-400"></i> <span>Sem Som</span>`
+          : `<i class="fa-solid fa-volume-high text-teal-600"></i> <span>Som Ativo</span>`;
+      }
+    }
+
+    function syncNotificationUI() {
+      const toggle = document.getElementById('notif-toggle');
+      const t1 = document.getElementById('notif-time-1');
+      const t2 = document.getElementById('notif-time-2');
+      const statusText = document.getElementById('notif-permission-text');
+      if (toggle) toggle.checked = !!state.settings.notifEnabled;
+      if (t1) t1.value = state.settings.notifTime1 || '08:00';
+      if (t2) t2.value = state.settings.notifTime2 || '19:30';
+      if (statusText) {
+        const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+        statusText.textContent = perm === 'granted' ? 'Permitido no navegador' : perm === 'denied' ? 'Bloqueado no navegador' : 'Aguardando ativação';
+      }
+    }
+
+    async function toggleNotifications(enabled) {
+      if (enabled && 'Notification' in window) {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          showToast('Permissão de notificação não concedida pelo navegador.', 'warning');
+          document.getElementById('notif-toggle').checked = false;
+          return;
+        }
+      }
+      await saveDoc('settings', { notifEnabled: enabled }, 'prefs');
+      syncNotificationUI();
+      showToast(enabled ? 'Lembretes de revisão ativados!' : 'Lembretes desativados.', 'info');
+    }
+
+    function testNotification() {
+      const due = state.flashcards.filter(c => (c.dueDate || 0) <= Date.now()).length;
+      const body = `Você tem ${due} flashcard(s) FSRS vencendo hoje no MedFlow. Vamos revisar?`;
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('MedFlow — Revisão Espaçada', { body });
+        showToast('Notificação enviada!', 'success');
+      } else {
+        showToast(`Prévia da Notificação: ${body}`, 'info');
+      }
+    }
+
+    // ==================== 17. PUBLIC APP ACTIONS (window.app) ====================
+    window.app = {
+      switchTab,
+      closeModal,
+      selectSubject(id) { state.selectedSubjectId = id; renderSubjectsTab(); },
+      selectSubjectAndOpen(id) { state.selectedSubjectId = id; switchTab('subjects'); },
+
+      openSubjectModal(editId = null) {
+        const sub = editId ? state.subjects.find(s => s.id === editId) : null;
+        openModal(`
+          <h3 class="text-lg font-extrabold text-slate-900 mb-4">${sub ? 'Editar Matéria' : 'Nova Matéria'}</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nome da Matéria</label>
+              <input id="m-sub-name" value="${escapeHtml(sub?.name || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" placeholder="Ex.: Cardiologia" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Data da Prova</label>
+                <input id="m-sub-date" type="date" value="${sub?.examDate || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Cor</label>
+                <input id="m-sub-color" type="color" value="${sub?.color || '#2563EB'}" class="w-full h-10 rounded-xl border border-slate-200 cursor-pointer" />
+              </div>
+            </div>
+            <button onclick="window.app.saveSubject('${editId || ''}')" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Salvar Matéria</button>
+          </div>
+        `);
+      },
+      async saveSubject(editId) {
+        const name = document.getElementById('m-sub-name').value.trim();
+        if (!name) return showToast('Informe o nome da matéria.', 'warning');
+        await saveDoc('subjects', {
+          name,
+          examDate: document.getElementById('m-sub-date').value,
+          color: document.getElementById('m-sub-color').value,
+          weight: 2
+        }, editId || null);
+        closeModal();
+        showToast('Matéria salva!', 'success');
+      },
+      async deleteSubject(id) {
+        await removeDoc('subjects', id);
+        showToast('Matéria removida.', 'info');
+      },
+
+      openTopicModal(subjectId, editId = null) {
+        const t = editId ? state.topics.find(x => x.id === editId) : null;
+        openModal(`
+          <h3 class="text-lg font-extrabold text-slate-900 mb-4">${t ? 'Editar Tópico' : 'Novo Tópico'}</h3>
+          <div class="space-y-3">
+            <input id="m-top-title" value="${escapeHtml(t?.title || '')}" placeholder="Nome do tópico (ex.: Sepse e Choque Séptico)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />
+            <div class="grid grid-cols-2 gap-3">
+              <select id="m-top-status" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                ${['Não iniciado', 'Em estudo', 'Em revisão', 'Dominado'].map(st => `<option ${t?.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+              <input id="m-top-mastery" type="number" min="0" max="100" value="${t?.mastery ?? 30}" placeholder="Domínio %" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <textarea id="m-top-notes" rows="3" placeholder="Notas clínicas rápidas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none">${escapeHtml(t?.notes || '')}</textarea>
+            <button onclick="window.app.saveTopic('${subjectId}', '${editId || ''}')" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">Salvar Tópico</button>
+          </div>
+        `);
+      },
+      async saveTopic(subjectId, editId) {
+        const title = document.getElementById('m-top-title').value.trim();
+        if (!title) return showToast('Informe o título do tópico.', 'warning');
+        await saveDoc('topics', {
+          subjectId,
+          title,
+          status: document.getElementById('m-top-status').value,
+          mastery: Number(document.getElementById('m-top-mastery').value) || 0,
+          notes: document.getElementById('m-top-notes').value.trim()
+        }, editId || null);
+        closeModal();
+        showToast('Tópico salvo!', 'success');
+      },
+      async deleteTopic(id) { await removeDoc('topics', id); },
+      async deleteMaterial(id) { await removeDoc('materials', id); showToast('Material removido.', 'info'); },
+
+      openIngestionModal,
+      processIngestion,
+      async importIngestedTopics() {
+        const ing = window._lastIngestion;
+        if (!ing) return;
+        for (const title of (ing.data.suggestedTopics || [])) {
+          await saveDoc('topics', { subjectId: ing.subjectId, title, status: 'Em estudo', mastery: 20, notes: 'Importado via IA' });
+        }
+        showToast('Subtópicos adicionados à matéria!', 'success');
+      },
+      async importIngestedFlashcards() {
+        const ing = window._lastIngestion;
+        if (!ing) return;
+        for (const fc of (ing.data.flashcards || [])) {
+          await saveDoc('flashcards', {
+            subjectId: ing.subjectId, front: fc.front, back: fc.back,
+            stability: 0, difficulty: 5.0, reps: 0, lapses: 0, state: 'new', dueDate: Date.now(), lastReviewed: null
+          });
+        }
+        showToast('Flashcards salvos na fila FSRS!', 'success');
+      },
+      goToQuestionsWithMaterial(subId, matId) {
+        switchTab('questions');
+        document.getElementById('q-subject').value = subId;
+        updateQuestionTopicsAndMaterials();
+        document.getElementById('q-material').value = matId;
+      },
+
+      // Flashcards
+      renderFlashcardsTab,
+      revealFlashcard() { state.fcReview.revealed = true; renderFlashcardStage(); },
+      rateFlashcard,
+      async deleteFlashcard(id) { await removeDoc('flashcards', id); },
+      openManualFlashcardModal() {
+        openModal(`
+          <h3 class="text-lg font-extrabold text-slate-900 mb-4">Novo Flashcard</h3>
+          <div class="space-y-3">
+            <select id="fc-m-sub" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+              ${state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
+            </select>
+            <textarea id="fc-m-front" rows="3" placeholder="Frente (use {{c1::texto}} para omissão Cloze)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none"></textarea>
+            <textarea id="fc-m-back" rows="3" placeholder="Verso / Resposta" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none"></textarea>
+            <button onclick="window.app.saveManualFlashcard()" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">Salvar no FSRS</button>
+          </div>
+        `);
+      },
+      async saveManualFlashcard() {
+        const front = document.getElementById('fc-m-front').value.trim();
+        const back = document.getElementById('fc-m-back').value.trim();
+        if (!front || !back) return showToast('Preencha frente e verso.', 'warning');
+        await saveDoc('flashcards', {
+          subjectId: document.getElementById('fc-m-sub').value,
+          front, back,
+          stability: 0, difficulty: 5.0, reps: 0, lapses: 0, state: 'new', dueDate: Date.now(), lastReviewed: null
+        });
+        closeModal();
+        showToast('Flashcard criado!', 'success');
+      },
+      openAiFlashcardsModal() {
+        openModal(`
+          <h3 class="text-lg font-extrabold text-slate-900 mb-3">Gerar Flashcards com Gemini</h3>
+          <div class="space-y-3">
+            <select id="fc-ai-sub" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+              ${state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
+            </select>
+            <textarea id="fc-ai-text" rows="4" placeholder="Digite um tema médico ou cole um resumo para gerar 5 flashcards..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none"></textarea>
+            <button id="btn-run-ai-fc" onclick="window.app.runAiFlashcards()" class="w-full py-2.5 rounded-xl bg-teal-600 text-white text-sm font-bold">Gerar e Salvar no FSRS</button>
+          </div>
+        `);
+      },
+      async runAiFlashcards() {
+        const subId = document.getElementById('fc-ai-sub').value;
+        const text = document.getElementById('fc-ai-text').value.trim();
+        if (!text) return showToast('Informe um tema ou conteúdo.', 'warning');
+        const btn = document.getElementById('btn-run-ai-fc');
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Gerando...`;
+        try {
+          const prompt = `Gere 5 flashcards médicos de alta retenção (use {{c1::...}} quando útil) sobre:\n${text}\nRetorne JSON: {"cards":[{"front":"...","back":"..."}]}`;
+          const res = await callGemini({ prompt, expectJson: true });
+          for (const c of (res.cards || [])) {
+            await saveDoc('flashcards', {
+              subjectId: subId, front: c.front, back: c.back,
+              stability: 0, difficulty: 5.0, reps: 0, lapses: 0, state: 'new', dueDate: Date.now(), lastReviewed: null
+            });
+          }
+          closeModal();
+          showToast('5 flashcards adicionados ao seu baralho!', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      },
+
+      // Questions
+      updateQuestionTopicsAndMaterials,
+      generateQuestions,
+      showQuestionConfig() {
+        clearInterval(state.qRunner.timerInterval);
+        document.getElementById('q-config-panel').classList.remove('hidden');
+        document.getElementById('q-history-panel').classList.remove('hidden');
+        document.getElementById('q-runner-panel').classList.add('hidden');
+        document.getElementById('btn-back-q-config').classList.add('hidden');
+      },
+      selectOption(L) { state.qRunner.answers[state.qRunner.currentIndex] = L; renderQuestionRunner(); },
+      toggleEliminateOption(L) {
+        const idx = state.qRunner.currentIndex;
+        if (!state.qRunner.eliminated[idx]) state.qRunner.eliminated[idx] = new Set();
+        if (state.qRunner.eliminated[idx].has(L)) state.qRunner.eliminated[idx].delete(L);
+        else state.qRunner.eliminated[idx].add(L);
+        renderQuestionRunner();
+      },
+      navQuestion(delta) {
+        state.qRunner.currentIndex = Math.max(0, Math.min(state.qRunner.questions.length - 1, state.qRunner.currentIndex + delta));
+        renderQuestionRunner();
+      },
+      submitQuestion,
+      sendQuestionToErrorBook(idx) {
+        const q = state.qRunner.questions[idx];
+        const chosen = state.qRunner.answers[idx];
+        const prefillSummary = `${q.vignette.slice(0, 180)}... (Marquei ${chosen || '-'}, Gabarito ${q.correct})`;
+        const prefillTakeaway = q.explanations?.[q.correct] || '';
+        this.openErrorModal(state.qRunner.subjectId, prefillSummary, prefillTakeaway);
+      },
+
+      // Errors
+      renderErrorsTab,
+      generateMicroCard,
+      openErrorModal(prefillSubId = '', prefillSummary = '', prefillTakeaway = '') {
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900">Registrar no Caderno de Erros</h3>
+            <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Matéria</label>
+              <select id="err-m-sub" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                ${state.subjects.map(s => `<option value="${s.id}" ${s.id === prefillSubId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Taxonomia da Falha (Causa Raiz)</label>
+              <select id="err-m-tax" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                <option value="Lacuna de Conteúdo">Lacuna de Conteúdo</option>
+                <option value="Confusão de Diagnóstico Diferencial">Confusão de Diagnóstico Diferencial</option>
+                <option value="Conduta / Critério Trocado">Conduta / Critério Trocado</option>
+                <option value="Leitura / Pegadinha">Leitura / Pegadinha</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Resumo da Questão / Erro</label>
+              <textarea id="err-m-sum" rows="3" placeholder="Descreva o cenário e por que você errou..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none">${escapeHtml(prefillSummary)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Regra de Ouro (O que não esquecer mais)</label>
+              <textarea id="err-m-take" rows="2" placeholder="Ex.: Na CAD, checar K+ antes de iniciar insulina..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none">${escapeHtml(prefillTakeaway)}</textarea>
+            </div>
+            <button onclick="window.app.saveError()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Salvar no Caderno de Erros</button>
+          </div>
+        `);
+      },
+      async saveError() {
+        const questionSummary = document.getElementById('err-m-sum').value.trim();
+        const takeaway = document.getElementById('err-m-take').value.trim();
+        if (!questionSummary || !takeaway) return showToast('Preencha o resumo do erro e a regra de ouro.', 'warning');
+        await saveDoc('errors', {
+          subjectId: document.getElementById('err-m-sub').value,
+          taxonomy: document.getElementById('err-m-tax').value,
+          questionSummary,
+          takeaway,
+          resolved: false,
+          createdAt: Date.now()
+        });
+        closeModal();
+        showToast('Erro registrado! Você pode gerar um micro-card com IA na aba Erros.', 'success');
+      },
+      async toggleErrorResolved(id, resolved) {
+        await saveDoc('errors', { resolved }, id);
+        showToast(resolved ? 'Erro marcado como dominado!' : 'Erro reaberto.', 'info');
+      },
+      async deleteError(id) {
+        await removeDoc('errors', id);
+        showToast('Registro de erro removido.', 'info');
+      },
+
+      // Cases & OSCE
+      switchCaseMode,
+      startProgressiveCase,
+      sendProgressiveMessage,
+      advanceProgressiveStep,
+      startOsceStation,
+      evaluateOsce,
+
+      // Pomodoro & Theme
+      toggleTheme,
+      setPomoPreset,
+      applyCustomPomo,
+      togglePomo,
+      resetPomo,
+      skipPomoPhase,
+      togglePomoMute,
+
+      // Notifications & PWA
+      toggleNotifications,
+      async saveNotificationSettings() {
+        const t1 = document.getElementById('notif-time-1')?.value || '08:00';
+        const t2 = document.getElementById('notif-time-2')?.value || '19:30';
+        await saveDoc('settings', { notifTime1: t1, notifTime2: t2 }, 'prefs');
+        showToast('Horários de lembrete salvos!', 'success');
+      },
+      testNotification,
+      openPwaModal() {
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900">Instalar no iPhone (PWA)</h3>
+            <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
+            <p>O <strong>MedFlow</strong> funciona como aplicativo em tela cheia no iOS (sem precisar da App Store) e mantém seus dados sincronizados com o computador.</p>
+            <ol class="list-decimal pl-5 space-y-2">
+              <li>Abra o link do <strong>MedFlow</strong> no navegador <strong>Safari</strong> do seu iPhone.</li>
+              <li>Toque no ícone de <strong>Compartilhar</strong> (<i class="fa-solid fa-arrow-up-from-bracket text-blue-600"></i>) na barra inferior.</li>
+              <li>Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>.</li>
+              <li>Confirme clicando em <strong>Adicionar</strong> — o ícone do MedFlow aparecerá junto aos seus apps.</li>
+              <li>Abra o app pela Tela de Início, entre com sua conta <strong>Google</strong> e ative as notificações no Dashboard.</li>
+            </ol>
+            <button onclick="window.app.closeModal()" class="w-full mt-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Entendi</button>
+          </div>
+        `);
+      },
+
+      openSettingsModal(highlightKey = false) {
+        const savedKey = localStorage.getItem('medflow_gemini_api_key') || '';
+        const isAnon = currentUser?.isAnonymous;
+        const userLabel = currentUser
+          ? (currentUser.displayName || currentUser.email || (isAnon ? 'Conta Convidado (Anônima)' : 'Usuário Conectado'))
+          : 'Desconectado';
+
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900">Configurações &amp; Conta</h3>
+            <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="space-y-4">
+            <!-- Conta Firebase -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-800 truncate">${escapeHtml(userLabel)}</p>
+                  <p class="text-[11px] text-slate-500 truncate">${currentUser?.email ? escapeHtml(currentUser.email) : `ID: ${currentUser?.uid || 'Conectando...'}`}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 shrink-0">Nuvem Ativa</span>
+              </div>
+              ${!isCanvasEnv ? `
+                <div class="flex flex-wrap gap-2 pt-1">
+                  ${isAnon ? `
+                    <button onclick="window.app.loginWithGoogle()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                      <i class="fa-brands fa-google"></i> Conectar com Google
+                    </button>
+                  ` : ''}
+                  <button onclick="window.app.logoutAccount()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Sair da Conta
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Chave própria do Gemini (BYOK) -->
+            <div class="p-3.5 rounded-xl ${highlightKey ? 'bg-blue-50 border-blue-400 ring-2 ring-blue-300' : 'bg-blue-50/70 border-blue-200'} border space-y-2.5">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-bold text-blue-900"><i class="fa-solid fa-key mr-1.5"></i>Chave da API do Gemini (Gratuita)</p>
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-blue-600 hover:underline">
+                  Gerar chave grátis <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                </a>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Fica salva <strong>apenas neste aparelho</strong> (nunca compartilhada). Cada amigo pode usar sua própria chave gratuita do Google AI Studio.
+              </p>
+              <div class="flex gap-2">
+                <input id="settings-gemini-key" type="password" value="${escapeHtml(savedKey)}" placeholder="Cole sua chave AIzaSy..." class="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-blue-500" />
+                <button onclick="window.app.saveGeminiApiKey()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shrink-0">
+                  Salvar
+                </button>
+              </div>
+            </div>
+
+            <!-- Dados de Exemplo -->
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
+              <p class="text-xs font-bold text-rose-800">Dados de Exemplo</p>
+              <p class="text-[11px] text-rose-700">Remova as matérias, cards e erros iniciais de demonstração para começar seu semestre do zero.</p>
+              <button onclick="window.app.clearSampleData()" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                Limpar Dados de Exemplo
+              </button>
+            </div>
+          </div>
+        `);
+      },
+      saveGeminiApiKey() {
+        const val = (document.getElementById('settings-gemini-key')?.value || '').trim();
+        if (val) {
+          localStorage.setItem('medflow_gemini_api_key', val);
+          showToast('Chave do Gemini salva com segurança neste dispositivo!', 'success');
+        } else {
+          localStorage.removeItem('medflow_gemini_api_key');
+          showToast('Chave do Gemini removida.', 'info');
+        }
+        closeModal();
+      },
+      async loginWithGoogle() {
+        if (!auth) return;
+        const provider = new GoogleAuthProvider();
+        try {
+          await signInWithPopup(auth, provider);
+          closeModal();
+          showToast('Conectado com sua conta Google!', 'success');
+        } catch (err) {
+          if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+            await signInWithRedirect(auth, provider);
+          } else if (err.code !== 'auth/popup-closed-by-user') {
+            showToast(`Erro no login Google: ${err.message}`, 'error');
+          }
+        }
+      },
+      async loginAnonymously() {
+        if (!auth) return;
+        try {
+          await signInAnonymously(auth);
+          showToast('Entrando como convidado...', 'info');
+        } catch (err) {
+          showToast('Login anônimo não está ativado no Firebase. Use Entrar com Google.', 'warning');
+        }
+      },
+      async logoutAccount() {
+        if (!auth) return;
+        unsubscribers.forEach(u => u());
+        unsubscribers = [];
+        await signOut(auth);
+        currentUser = null;
+        closeModal();
+        showToast('Você saiu da conta.', 'info');
+      },
+      async clearSampleData() {
+        const cols = ['subjects', 'topics', 'flashcards', 'errors', 'attempts'];
+        for (const c of cols) {
+          const items = state[c].filter(i => i.isSample);
+          for (const it of items) await removeDoc(c, it.id);
+        }
+        closeModal();
+        showToast('Dados de exemplo removidos!', 'success');
+      }
+    };
+
+    // ==================== 18. KEYBOARD SHORTCUTS (Flashcards) ====================
+    document.addEventListener('keydown', (e) => {
+      if (state.activeTab !== 'flashcards') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (!document.getElementById('modal-backdrop').classList.contains('hidden')) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!state.fcReview.revealed) window.app.revealFlashcard();
+      } else if (state.fcReview.revealed && ['1', '2', '3', '4'].includes(e.key)) {
+        window.app.rateFlashcard(Number(e.key));
+      }
+    });
+
+    // Attach nav listeners
+    document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ==================== 19. BOOTSTRAP & AUTH ====================
+    async function initApp() {
+      // Default to system theme before Firestore prefs load
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark ? 'dark' : 'light');
+
+      try {
+        if (firebaseConfig) {
+          const fbApp = initializeApp(firebaseConfig);
+          db = getFirestore(fbApp);
+          auth = getAuth(fbApp);
+
+          if (isCanvasEnv) {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(auth);
+            }
+          } else {
+            // Trata retorno de login via redirect (comum no Safari/iPhone)
+            try { await getRedirectResult(auth); } catch (e) { console.warn('Redirect auth:', e); }
+          }
+
+          onAuthStateChanged(auth, async (user) => {
+            if (user) {
+              currentUser = user;
+              document.getElementById('auth-screen')?.classList.add('hidden');
+              await seedInitialDataIfEmpty();
+              setupRealtimeListeners();
+              document.getElementById('app-loader').classList.add('hidden');
+              switchTab('dashboard');
+            } else if (!isCanvasEnv) {
+              currentUser = null;
+              document.getElementById('app-loader').classList.add('hidden');
+              document.getElementById('auth-screen')?.classList.remove('hidden');
+            }
+          });
+        } else {
+          document.getElementById('app-loader').classList.add('hidden');
+          switchTab('dashboard');
+        }
+      } catch (err) {
+        console.error('Erro na inicialização:', err);
+        document.getElementById('app-loader').classList.add('hidden');
+        showToast('Erro ao conectar à nuvem. Tente recarregar.', 'error');
+      }
+    }
+
+    window.addEventListener('load', initApp);
+  </script>
+</body>
+</html>
